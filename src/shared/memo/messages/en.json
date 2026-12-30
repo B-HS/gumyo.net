@@ -22,7 +22,7 @@
         "aiConnected": "The AI is connected",
         "aiDescription": "The company charges you for what you use.",
         "aiDisconnect": "Disconnect",
-        "aiDisconnectDescription": "The stored key is deleted. Earlier questions and answers stay.",
+        "aiDisconnectDescription": "The stored key is deleted, and other sites that use the same key lose it too. Earlier questions and answers stay.",
         "aiDisconnectTitle": "Disconnect {name}",
         "aiDisconnected": "Disconnected",
         "aiKey": "API key",

@@ -1,7 +1,7 @@
 import type { CalendarEventChanges, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import type { ConnectionOf } from '@entities/hub-memo/hub-memo.schema'
 import type { ReceivedInvite } from '@entities/memo/access/access.schema'
-import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
+import type { AiKeyProviderName, AiProvider } from '@entities/ai/ai.type'
 import type { Automation } from '@entities/memo/automation/automation.schema'
 import type { Ask } from '@entities/memo/ask/ask.schema'
 import type { MemoProperty, MemoSource, MemoView } from '@entities/memo/database/database.schema'
@@ -72,7 +72,7 @@ export type MemoDialog =
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }
     | { type: 'remove-webhook'; webhook: Webhook }
-    | { type: 'connect-ai'; provider: AiProviderName }
+    | { type: 'connect-ai'; provider: AiKeyProviderName }
     | { type: 'disconnect-ai'; connection: AiProvider }
     | { type: 'local-ai' }
     | { type: 'start-index' }

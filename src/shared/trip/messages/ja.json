@@ -344,7 +344,7 @@
         "title": "AI旅行アシスタント",
         "description": "旅程について質問し、変更案を確認できます。",
         "settingsTitle": "AIプロバイダーキー",
-        "settingsDescription": "キーはAES-256-GCMで暗号化して保存し、再表示しません。",
+        "settingsDescription": "キーはAES-256-GCMで暗号化して保存し、再表示しません。アカウントに一つずつ保存され、R-BMS、メール、メモと共に使います。",
         "provider": "プロバイダー",
         "key": "APIキー",
         "keyPlaceholder": "APIキーを入力",
@@ -386,7 +386,7 @@
         "resend": "もう一度送信",
         "openSettings": "AI 設定を開く",
         "deleteKeyTitle": "API キーの削除",
-        "deleteKeyDescription": "{provider} のキーを削除します。進行中の処理は失敗します。",
+        "deleteKeyDescription": "{provider} のキーをアカウントから削除します。同じキーを使う R-BMS、メール、メモでも使えなくなり、進行中の処理は失敗します。",
         "modelsFailed": "モデル一覧を読み込めませんでした"
     },
     "profile": {

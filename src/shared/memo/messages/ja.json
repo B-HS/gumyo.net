@@ -22,7 +22,7 @@
         "aiConnected": "AIを接続しました",
         "aiDescription": "使った分だけ、その会社の料金がかかります。",
         "aiDisconnect": "接続を切る",
-        "aiDisconnectDescription": "保存したキーを削除します。これまでの質問と答えは残ります。",
+        "aiDisconnectDescription": "保存したキーを削除します。同じキーを使う他のサイトでも使えなくなります。これまでの質問と答えは残ります。",
         "aiDisconnectTitle": "{name} の接続を切る",
         "aiDisconnected": "接続を切りました",
         "aiKey": "APIキー",

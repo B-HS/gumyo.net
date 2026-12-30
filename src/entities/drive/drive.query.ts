@@ -72,6 +72,15 @@ export const quotaQueryOptions = (userId: string, request?: HubRequest) =>
         queryFn: () => getQuota(request),
     })
 
+/** What the hub takes in no upload of any site. It only changes with a new hub, so one answer is enough. */
+export const uploadLimitsQueryOptions = () =>
+    queryOptions({
+        queryKey: QUERY_KEY.DRIVE.UPLOAD_LIMITS,
+        queryFn: async () => (await getQuota()).limits,
+        staleTime: Infinity,
+        retry: false,
+    })
+
 export const kindUsageQueryOptions = (userId: string, request?: HubRequest) =>
     queryOptions({
         queryKey: QUERY_KEY.DRIVE.KIND_USAGE(userId),

@@ -344,7 +344,7 @@
         "title": "AI trip assistant",
         "description": "Ask about your itinerary and review suggested changes.",
         "settingsTitle": "AI provider keys",
-        "settingsDescription": "Keys are encrypted with AES-256-GCM and are never shown again.",
+        "settingsDescription": "Keys are encrypted with AES-256-GCM and are never shown again. Each account has one key per provider, shared with R-BMS, Mail and Memo.",
         "provider": "Provider",
         "key": "API key",
         "keyPlaceholder": "Enter an API key",
@@ -386,7 +386,7 @@
         "resend": "Send again",
         "openSettings": "Open AI settings",
         "deleteKeyTitle": "Delete API key",
-        "deleteKeyDescription": "The {provider} key will be deleted. Running requests will fail.",
+        "deleteKeyDescription": "The {provider} key will be deleted from your account. R-BMS, Mail and Memo use the same key and lose it too. Running requests will fail.",
         "modelsFailed": "Could not load the models"
     },
     "profile": {

@@ -21,6 +21,12 @@ const NO_HASH = ''
 
 const uploadTicketApiSchema = createApiDataSchema(z.object({ assetId: driveAssetSchema.shape.id, s3Key: z.string(), uploadToken: z.string() }))
 
+/** @param extensions - without the dot, as the hub lists them */
+export const hasBlockedExtension = (name: string, extensions: readonly string[]) => {
+    const extension = FILE_EXTENSION_PATTERN.exec(name)?.[1]?.toLowerCase()
+    return extension !== undefined && extensions.includes(extension)
+}
+
 /**
  * Checks a file before anything is sent and returns the code of the first problem.
  * @param limits - `limits` of the quota from the hub, whose extensions have no dot
@@ -28,9 +34,7 @@ const uploadTicketApiSchema = createApiDataSchema(z.object({ assetId: driveAsset
 export const validateBeforeUpload = ({ name, size }: Pick<File, 'name' | 'size'>, limits: DriveUploadLimits): UploadIssue | null => {
     if (size > limits.maxFileBytes) return 'DRIVE_FILE_TOO_LARGE'
     if (size === 0) return 'DRIVE_FILE_EMPTY'
-
-    const extension = FILE_EXTENSION_PATTERN.exec(name)?.[1]?.toLowerCase()
-    return extension !== undefined && limits.blockedExtensions.includes(extension) ? 'DRIVE_BLOCKED_EXTENSION' : null
+    return hasBlockedExtension(name, limits.blockedExtensions) ? 'DRIVE_BLOCKED_EXTENSION' : null
 }
 
 const readFile = async (file: File) => {

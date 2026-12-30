@@ -59,7 +59,6 @@
 | `/admin/calendar/events` | `calendar:read` | 같음 |
 | `/admin/calendar/groups` | `calendar:read` | 같음 |
 | `/admin/calendar/subscriptions` | `calendar:read` | 같음 |
-| `/admin/drive/addresses` | `drive:read` | 없음(새 화면) |
 | `/admin/drive/assets` | `drive:read` | 같음 |
 | `/admin/drive/folders` | `drive:read` | 같음 |
 | `/admin/drive/lifecycle-logs` | `drive:read` | 같음 |

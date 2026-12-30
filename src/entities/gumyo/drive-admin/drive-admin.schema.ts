@@ -70,27 +70,6 @@ export const driveMoveSchema = z.object({
 
 export type DriveMove = z.infer<typeof driveMoveSchema>
 
-/** What one request did. `left` counts the pictures without a new address, and those in `missing` stay among them. */
-export const fileMoveProgressSchema = z.object({ listed: countSchema, moved: countSchema, missing: z.array(z.string()), left: countSchema })
-
-export type FileMoveProgress = z.infer<typeof fileMoveProgressSchema>
-
-export const WRITTEN_ADDRESS_STATES = ['moved', 'renamed', 'unknown'] as const
-
-/** An address in a text that is another one today. `new` is missing when no file is known at the old one. */
-export const writtenAddressSchema = z.object({
-    place: z.string(),
-    id: z.string(),
-    title: z.string().nullable(),
-    table: z.string(),
-    column: z.string(),
-    old: z.string(),
-    new: z.string().nullable(),
-    state: z.enum(WRITTEN_ADDRESS_STATES),
-})
-
-export type WrittenAddress = z.infer<typeof writtenAddressSchema>
-
 export type AdminDriveAssetListQuery = {
     page?: number
     limit?: number

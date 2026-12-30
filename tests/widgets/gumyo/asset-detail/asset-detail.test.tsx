@@ -111,12 +111,23 @@ test('이름이 거절되면 이유를 칸 아래에 보이고 창을 닫지 않
     const calls = renderDetail({ failure: createErrorResponse(400, 'VALIDATION_ERROR', 'Invalid') })
     await openMenuItem('이름 바꾸기')
     const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: '파일 이름' }), { target: { value: '""' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: '바꾸기' }))
+
+    expect(await within(dialog).findByText('쓸 수 없는 이름입니다.')).toBeTruthy()
+    expect(listChanges(calls)).toEqual([['PATCH', DETAIL_PATH, { originalName: '""' }]])
+    expect(showError).not.toHaveBeenCalled()
+})
+
+test('쓸 수 없는 이름은 보내지 않고 알린다', async () => {
+    const calls = renderDetail()
+    await openMenuItem('이름 바꾸기')
+    const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByRole('textbox', { name: '파일 이름' }), { target: { value: '..' } })
     fireEvent.click(within(dialog).getByRole('button', { name: '바꾸기' }))
 
-    expect(await within(dialog).findByText('쓸 수 없는 이름입니다. 다른 이름을 쓰세요.')).toBeTruthy()
-    expect(listChanges(calls)).toEqual([['PATCH', DETAIL_PATH, { originalName: '..' }]])
-    expect(showError).not.toHaveBeenCalled()
+    expect(await within(dialog).findByText('쓸 수 없는 이름입니다.')).toBeTruthy()
+    expect(listChanges(calls)).toEqual([])
 })
 
 test('지금 폴더는 고를 수 없고 맨 위로 옮길 수 있다', async () => {

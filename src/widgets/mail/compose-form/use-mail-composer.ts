@@ -1,8 +1,11 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
+import { uploadLimitsQueryOptions } from '@entities/drive/drive.query'
+import { hasBlockedExtension } from '@entities/drive/drive.upload'
 import type { EmailAddress } from '@entities/mailbox/mailbox.schema'
 import { MAX_ATTACHMENT_BYTES } from '@features/mail/attachment/attachment'
 import type { RecipientField, Recipients } from '@features/mail/compose-fields/recipient-rows'
@@ -25,6 +28,7 @@ export const useMailComposer = ({ defaultRecipients, defaultBody = '', isSubmitt
     const { attachments, isUploading, uploadAttachment, uploadInlineImage, removeAttachment, getAllUploadIds, cleanup } = useAttachments()
     const { hasPendingRecipientText, handlePendingTextChange } = usePendingRecipientText()
     const suggestions = useContactSuggestions()
+    const { data: limits } = useQuery(uploadLimitsQueryOptions())
 
     const isSubmitDisabled = isSubmitting || isUploading || recipients.to.length === 0
 
@@ -37,6 +41,10 @@ export const useMailComposer = ({ defaultRecipients, defaultBody = '', isSubmitt
         files.forEach((file) => {
             if (file.size > MAX_ATTACHMENT_BYTES) {
                 toast.error(t('attachmentTooLarge'))
+                return
+            }
+            if (hasBlockedExtension(file.name, limits?.blockedExtensions ?? [])) {
+                toast.error(t('attachmentBlocked', { name: file.name }))
                 return
             }
             uploadAttachment(file)

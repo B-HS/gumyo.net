@@ -838,7 +838,7 @@ AI 로 속성 채우기
 
 설정 페이지의 AI 부분이다.
 
-- Claude, Codex, Ollama Cloud 는 hub 의 AI 연결(`/api/ai/providers`)을 쓴다. gumyo.net 의 관리 화면에서 이은 것과 같은 연결이다. 메모에서는 셋 다 API 키로만 잇는다. 키는 요청에만 있고 캐시에 남지 않는다.
+- Claude, OpenAI, Codex, Ollama Cloud 는 hub 의 AI 연결(`/api/ai/providers`)을 쓴다. gumyo.net 의 관리 화면, 여행, R-BMS 와 같은 연결이다. Claude, OpenAI, Ollama 는 메모에서 API 키로 잇고, ChatGPT 로그인인 Codex 는 관리 화면으로 보낸다. 키는 요청에만 있고 캐시에 남지 않는다.
 - 이 컴퓨터의 AI 는 OpenAI 의 모양(`/v1/models`, `/v1/chat/completions`)으로 말한다. 주소, 키, 모델은 이 브라우저의 `localStorage` 에만 있고 로그아웃하면 지운다. hub 에서 질문의 글(`prompt`)을 받아 직접 묻고, 답을 `answers` 로 보낸다.
 - 주소는 `http://localhost` 와 `http://127.0.0.1` 만 받는다. https 화면에서 다른 http 주소는 브라우저가 막고, CSP 도 이 둘만 연다. Safari 는 이 둘도 막는다. 서버에서 이 사이트의 접속(CORS)을 허용해야 한다. Ollama 는 `OLLAMA_ORIGINS` 다.
 - 뜻으로 찾기는 `/api/memo/rag/settings` 의 `indexer` 다. 켤 때 글이 준비하는 서버로 간다고 묻는다.

@@ -4,10 +4,8 @@ import { BotMessageSquare, ExternalLink, Settings } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { SITES } from '@shared/constants/site'
+import { AI_CONNECTION_URL } from '@shared/constants/ai-connection-url'
 import { EmptyState } from '@shared/ui/empty-state'
-
-const AI_PROVIDER_SETTINGS_URL = `${SITES.gumyo.origin}/manage/connections/ai`
 
 export type AiUnavailableProps = {
     variant: 'no-provider' | 'no-model'
@@ -31,7 +29,7 @@ export const AiUnavailable: FC<AiUnavailableProps> = ({ variant }) => {
             description={t(description)}
             action={
                 <Button variant='outline' size='sm' asChild>
-                    <a href={AI_PROVIDER_SETTINGS_URL} target='_blank' rel='noopener noreferrer'>
+                    <a href={AI_CONNECTION_URL} target='_blank' rel='noopener noreferrer'>
                         <Settings aria-hidden='true' />
                         {t('openSettings')}
                         <ExternalLink aria-hidden='true' className='size-3 text-muted-foreground' />

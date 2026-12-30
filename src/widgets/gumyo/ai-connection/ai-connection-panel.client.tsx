@@ -306,7 +306,7 @@ export const AiConnectionPanel: FC = () => {
             <ConfirmDialog
                 open={isOpen('delete')}
                 title={`${targetLabel} 연결을 삭제할까요?`}
-                description='대화는 남지만 이어서 쓸 수 없습니다.'
+                description='이 연결을 쓰는 다른 사이트에서도 쓸 수 없게 됩니다. 대화는 남지만 이어서 쓸 수 없습니다.'
                 cancelLabel='취소'
                 confirmLabel='삭제'
                 onConfirm={handleDelete}

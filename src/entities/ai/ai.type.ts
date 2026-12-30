@@ -2,11 +2,14 @@ import { z } from 'zod'
 
 export type AiChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
-export const AI_PROVIDER_NAMES = ['codex', 'anthropic', 'ollama'] as const
+export const AI_PROVIDER_NAMES = ['codex', 'openai', 'anthropic', 'ollama'] as const
 
 export const aiProviderNameSchema = z.enum(AI_PROVIDER_NAMES)
 
 export type AiProviderName = z.infer<typeof aiProviderNameSchema>
+
+/** Provider that a key is enough for. Codex takes the tokens of a ChatGPT login. */
+export type AiKeyProviderName = Exclude<AiProviderName, 'codex'>
 
 export const AI_CONNECTION_STATUSES = ['active', 'reauth_required', 'disabled'] as const
 
@@ -21,8 +24,7 @@ type CodexCredentials = { accessToken: string; idToken?: string; refreshToken?: 
 
 /** Credentials of a new connection. A connection to the same provider gets these instead of its old ones. */
 export type AiConnectInput = { displayName?: string } & (
-    | { provider: 'codex'; credentials: CodexCredentials | { apiKey: string } }
-    | { provider: Exclude<AiProviderName, 'codex'>; credentials: { apiKey: string } }
+    { provider: 'codex'; credentials: CodexCredentials } | { provider: AiKeyProviderName; credentials: { apiKey: string } }
 )
 
 export type AiProviderChanges = { displayName?: string; status?: AiSwitchStatus }

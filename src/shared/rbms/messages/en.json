@@ -488,7 +488,7 @@
             "title": "AI keys",
             "loading": "Loading AI keys",
             "loadError": "Could not load the AI key list",
-            "footnote": "Registering a key, validating it again and listing models are limited per minute, so you may need to wait a moment and try again."
+            "footnote": "Keys are stored once per gumyo.net account and shared with Trip, Mail and Memo. Registering a key, validating it again and listing models are limited per minute, so you may need to wait a moment and try again."
         },
         "providerCard": {
             "registered": "Registered",
@@ -511,7 +511,7 @@
             "validForbidden": "The {provider} key is valid, but the provider blocked some requests. Check the key permissions or model access.",
             "removed": "The {provider} key has been deleted.",
             "removeTitle": "Delete the {provider} key?",
-            "removeDescription": "This erases the encrypted key stored on the server and cannot be undone. The key in the provider console is untouched, so revoke it in the console yourself if needed.",
+            "removeDescription": "This erases the encrypted key stored on the server and cannot be undone. Trip, Mail and Memo use the same key and lose it too. The key in the provider console is untouched, so revoke it in the console yourself if needed.",
             "removeConfirm": "Delete"
         },
         "modelPicker": {
@@ -2422,6 +2422,7 @@
             "GAME_ACCOUNT_REQUIRED": "Link your game account first.",
             "GAME_ACCOUNT_LINKED": "An account is already linked, so this one cannot be linked.",
             "GAME_PASSWORD_REQUIRED": "Set a game password first.",
+            "HUB_ACCOUNT_REQUIRED": "AI keys are stored in your gumyo.net account. Sign in with GitHub or Google and link this game account first.",
             "VIEWER_CHANGED": "Someone else signed in from another window, so nothing was changed. Check which account is signed in now."
         },
         "httpError": "The request failed ({status})"
