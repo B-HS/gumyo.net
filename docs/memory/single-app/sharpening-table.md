@@ -81,6 +81,7 @@
 | `src/features/quota-bar/quota-bar.tsx` | `Progress` | `LabeledProgress` | 쓴 용량과 한도의 글자, 80% 와 95% 에서 바뀌는 색을 정한다 |
 | `src/shared/ui/fact-list.tsx` | `LogInfoList` | `Typography` eyebrow | `LogInfoList` 는 `ul` 이고 값이 문자열뿐이며 늘 자른다. `time`, 스위치, 여러 줄, 두 열을 넣지 못한다 |
 | `src/shared/ui/fact-tiles.tsx` | `UserCard` 의 `stats` | `typographyVariants` 의 metric, submetric | `UserCard` 의 수치 칸은 따로 내보내지 않는다 |
+| `src/shared/ui/stack-bar.tsx` | `Progress` | 없음 | 한 막대를 여러 조각으로 나눌 수 없다. 이름에 조각마다의 수를 적는다 |
 | `src/shared/ui/tag-badges.tsx` | `Badge` | `Badge`, `badgeVariants` | `Badge` 에는 `asChild` 가 없어 링크 태그는 `badgeVariants` 를 쓴다 |
 | `src/shared/ui/color-swatch.tsx` | `Marker` | 없음 | `Marker` 는 색이 다섯 가지뿐이다 |
 | `src/shared/ui/plain-text.tsx` | 없음 | 없음 | 줄바꿈과 빈칸을 그대로 보이는 문단이 없다 |
@@ -157,6 +158,7 @@
 | `src/features/app-shell/app-sidebar-trigger.tsx` | `Button` `bar-icon` | `BarIconButton` | 셸의 상태와 이름을 잇는다. 툴팁은 끈다. 셸 밖에서는 그리지 않는다 |
 | `src/features/app-shell/page-frame-bar.tsx` | 없음 | `PageBar` | 셸 안에서만 휴대폰에서 막대를 위에 붙인다. 공개 틀에는 붙는 머리말이 따로 있다 |
 | `src/features/app-shell/page-frame.tsx` | 없음 | `VirtualScroll`, `PageFrameBar`, `PageBarBack` | 제목 막대, 도구 줄, 스크롤 본문, 하단 바를 묶는 화면 틀이 없다. 본문 끝의 1px 를 잘라 하단 바의 위 선과 겹치지 않게 한다 |
+| `src/features/app-shell/not-found-frame.tsx` | 없음 | `PageFrame`, `NotFoundNotice` | 셸 안에서 없는 항목을 알리는 화면이다. 항목 이름과 갈 곳을 속성으로 받는다 |
 | `src/features/app-shell/sidebar-nav.tsx` | `Sidebar` | `SidebarNavLink` | 이름 있는 `nav` 와 하위 메뉴의 켜짐 판정을 더한다 |
 | `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 개수는 0 을 흐리게 하고 천 단위를 끊으려고 `CountText` 로 이름 칸 안에 넣는다. `trailing` 으로 옮길 수 있다 |
 | `src/features/app-shell/shell-sidebar-portal.tsx` | 없음 | 없음 | 화면의 패널을 사이드바의 메뉴 아래에 그린다. 휴대폰의 메뉴가 닫혀 있으면 그리지 않는다 |

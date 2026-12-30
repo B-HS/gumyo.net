@@ -276,6 +276,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/is-safe-link-url.ts` | 링크로 열어도 되는 주소인지 검사 |
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 |
+| `src/shared/lib/list-empty-cells.ts` | 격자의 마지막 줄에 남는 빈칸 |
 | `src/shared/lib/math.ts` | clamp 와 toPercent |
 | `src/shared/lib/nav-active.ts` | 현재 메뉴 판정 |
 | `src/shared/lib/og/create-og-image-response.ts` | OG 이미지 응답 |

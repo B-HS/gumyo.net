@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { AI_TRAINING_RANDOM_OFF, type AiTrainingChartDetail, type AiTrainingPlay } from '@entities/rbms/ai-training/ai-training.schema'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
-import { clamp } from '@shared/lib/math'
+import { getExRange } from '@features/rbms/ai/get-ex-range'
 import { useAiTrainingFocusLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { isAiTrainingPositionalKey } from '@shared/rbms/lib/ai-weakness-key'
 
@@ -17,8 +17,6 @@ type AiTrainingSectionTrendProps = {
 const VIEW = { WIDTH: 120, HEIGHT: 40 } as const
 const PADDING = { X: 6, Y: 5 } as const
 const POINT_RADIUS = 2
-const EX_RANGE_PADDING = 0.02
-const EX_RANGE_MIN_SPAN = 0.1
 const HALF = 0.5
 
 const listPoints = ({ index, focus_key }: Section, plays: readonly AiTrainingPlay[]) => {
@@ -45,9 +43,7 @@ export const AiTrainingSectionTrend: FC<AiTrainingSectionTrendProps> = ({ sectio
         const position = section.index + 1
         const points = listPoints(section, orderedPlays)
         const trend = points.filter(({ isDimmed }) => !isDimmed)
-        const ratios = points.map(({ ratio }) => ratio)
-        const min = clamp(Math.min(...ratios) - EX_RANGE_PADDING, 0, 1)
-        const max = clamp(Math.max(min + EX_RANGE_MIN_SPAN, Math.max(...ratios) + EX_RANGE_PADDING), 0, 1)
+        const { min, max } = getExRange(points.map(({ ratio }) => ratio))
         const getX = (order: number) =>
             orderedPlays.length < 2 ? VIEW.WIDTH * HALF : PADDING.X + (order / (orderedPlays.length - 1)) * (VIEW.WIDTH - 2 * PADDING.X)
         const getY = (ratio: number) => VIEW.HEIGHT - PADDING.Y - ((ratio - min) / (max - min)) * (VIEW.HEIGHT - 2 * PADDING.Y)

@@ -8,9 +8,8 @@ import { Button } from '@sharpening/core/components/button'
 import { useInterpretAiWeekly } from '@entities/rbms/ai-weekly/ai-weekly.query'
 import { aiWeeklyQueryOptions } from '@entities/rbms/ai-weekly/ai-weekly.query-options'
 import type { AiWeekly } from '@entities/rbms/ai-weekly/ai-weekly.schema'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiInsightList } from '@features/rbms/ai/ai-insight-list'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiSubsection } from '@features/rbms/ai/ai-subsection'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
@@ -164,24 +163,15 @@ export const AiWeeklyPanel: FC = () => {
                 ) : null}
                 {focus.length === 0 ? null : renderFocus(focus)}
                 {lamp_changes.length === 0 ? null : renderLampChanges(lamp_changes)}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({ week: shownWeek.start })}>
-                    {answer === null ? null : (
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{ week: shownWeek.start }} answer={answer}>
+                    {(output) => (
                         <>
-                            <p className='text-xs leading-5 font-medium break-keep'>{answer.output.headline}</p>
-                            <AiInsightList label={t('highlightsLabel')} insights={answer.output.highlights} />
-                            <p className='text-xs leading-5 break-keep text-muted-foreground'>
-                                {t('nextWeekNote', { text: answer.output.next_week })}
-                            </p>
+                            <p className='text-xs leading-5 font-medium break-keep'>{output.headline}</p>
+                            <AiInsightList label={t('highlightsLabel')} insights={output.highlights} />
+                            <p className='text-xs leading-5 break-keep text-muted-foreground'>{t('nextWeekNote', { text: output.next_week })}</p>
                         </>
                     )}
-                </AiInterpretSection>
+                </AiInterpretBlock>
             </>
         )
     }

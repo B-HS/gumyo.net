@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AiProfile } from '@entities/rbms/ai-profile/ai-profile.schema'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
-import { clamp } from '@shared/lib/math'
+import { getExRange } from '@features/rbms/ai/get-ex-range'
 
 type AiDensityLimitChartProps = { density: AiProfile['density'] }
 
@@ -15,8 +15,6 @@ const LABEL_OFFSET = 2
 const LABEL_FLIP_X = 230
 const DEFAULT_BIN_WIDTH = 2
 const X_TICK_STEP = 10
-const EX_RANGE_PADDING = 0.02
-const EX_RANGE_MIN_SPAN = 0.1
 const BP_SCALE_MIN = 0.1
 const BAR_GAP = 1
 const DASH = '3 3'
@@ -43,8 +41,7 @@ export const AiDensityLimitChart: FC<AiDensityLimitChartProps> = ({ density }) =
     const getCenterX = ({ from_nps, to }: (typeof bins)[number]) => getX((from_nps + to) * HALF)
 
     const ratios = [...bins.flatMap(({ ex_ratio, ex_fit }) => [ex_ratio, ex_fit]), ...(baseline_ex === null ? [] : [baseline_ex])]
-    const minRatio = clamp(Math.min(...ratios) - EX_RANGE_PADDING, 0, 1)
-    const maxRatio = clamp(Math.max(minRatio + EX_RANGE_MIN_SPAN, Math.max(...ratios) + EX_RANGE_PADDING), 0, 1)
+    const { min: minRatio, max: maxRatio } = getExRange(ratios)
     const getY = (ratio: number) => PLOT.EX_BOTTOM - ((ratio - minRatio) / (maxRatio - minRatio)) * (PLOT.EX_BOTTOM - PLOT.EX_TOP)
 
     const maxNotes = Math.max(1, ...bins.map(({ notes }) => notes))
