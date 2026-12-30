@@ -7,8 +7,8 @@ import { connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, upd
 import type { AiConnectInput, AiProviderChanges } from '@entities/ai/ai.type'
 import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
 import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
-import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
+import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 
 type AiChatSendParams = Parameters<typeof streamAiChat>[0] & Pick<Parameters<typeof streamAiChat>[1], 'onDelta'>
 
