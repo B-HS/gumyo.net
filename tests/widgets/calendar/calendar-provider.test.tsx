@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { calendarGroupsQueryOptions } from '@entities/hub-calendar/hub-calendar.query'
 import { getMonthGridRange } from '@features/calendar/month-grid/month-grid'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createOccurrence, HIDDEN_GROUP, RECURRING_EVENT, SINGLE_EVENT, TODAY, VISIBLE_GROUP } from '@tests/support/calendar/render-with-calendar'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -30,7 +30,7 @@ const reject = (status: number, code: string) => createErrorResponse(status, cod
 
 const renderCalendar = (respond: (call: HubCall) => Response | Promise<Response>, today = TODAY) => {
     const calls = stubHub(respond)
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     const { startDate, endDate } = getMonthGridRange(today)
     queryClient.setQueryData(QUERY_KEY.HUB_CALENDAR.EVENTS.RANGE(startDate, endDate), [SINGLE_EVENT, RECURRING_EVENT, HIDDEN_EVENT])
     queryClient.setQueryData(calendarGroupsQueryOptions().queryKey, [VISIBLE_GROUP, HIDDEN_GROUP])

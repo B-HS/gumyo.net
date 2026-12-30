@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -56,7 +55,7 @@ const respondByDefault = ({ method, path }: HubCall) => {
 
 const renderList = async (respond: (call: HubCall) => Response = respondByDefault) => {
     const calls = stubHub(respond)
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <OwnApiTokenList />

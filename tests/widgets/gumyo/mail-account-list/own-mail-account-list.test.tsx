@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { z } from 'zod'
@@ -59,7 +58,7 @@ const renderList = (accounts: readonly (typeof ACCOUNTS)[number][]) => {
         <TooltipProvider>
             <OwnMailAccountList />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     return calls
 }

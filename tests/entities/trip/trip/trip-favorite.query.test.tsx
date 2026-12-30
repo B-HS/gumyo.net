@@ -7,7 +7,7 @@ import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
 import messages from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -54,7 +54,7 @@ let queryClient: QueryClient
 
 beforeEach(() => {
     toggleFavoriteAction.mockReset()
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     queryClient.setQueryData(LIST_KEY, [createTrip('kyoto', false), createTrip('osaka', true)])
     queryClient.setQueryData(FAVORITES_KEY, [createTrip('osaka', true)])
 })

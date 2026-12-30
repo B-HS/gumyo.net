@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -38,7 +37,7 @@ const FOLDER = {
 const open = (data: readonly unknown[], list: ReactNode) => {
     const calls = stubHub(() => Response.json({ success: true, data, pagination: { page: 1, limit: 30, total: data.length, totalPages: 1 } }))
     render(<TooltipProvider>{list}</TooltipProvider>, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
     return calls
 }

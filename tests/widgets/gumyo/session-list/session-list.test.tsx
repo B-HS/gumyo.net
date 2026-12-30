@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -40,7 +39,7 @@ const renderList = (canRevoke = true) =>
         <TooltipProvider>
             <SessionList query={{ page: 1 }} viewerId={VIEWER_ID} canRevoke={canRevoke} canOpenUsers />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 const chooseFromMenu = async (rowName: string, action: string) => {

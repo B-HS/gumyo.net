@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -73,7 +73,7 @@ const openScreen = (search = '', { logs = [LOG], sessions = [SESSION] }: { logs?
         <TooltipProvider>
             <AdminMailSync address={parseAdminMailSyncQuery(search)} canListUsers canOpenUsers={false} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     return calls
 }

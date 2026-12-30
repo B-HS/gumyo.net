@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -38,7 +37,7 @@ const openList = async (search = '', { canDelete = true, remove = () => createDa
         <TooltipProvider>
             <MailUploadList query={parseListQuery(mailUploadListSchema, search)} canDelete={canDelete} canOpenUsers={false} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     await screen.findByText(UPLOAD.filename)
     return calls

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -22,7 +22,7 @@ let queryClient: QueryClient
 const render = <Result,>(callback: () => Result) => renderHook(callback, { wrapper: createQueryWrapper(queryClient) }).result
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     respond.mockReset()
     globalThis.fetch = Object.assign(async (url: RequestInfo | URL, init?: RequestInit) => respond(String(url), init), originalFetch)
 })

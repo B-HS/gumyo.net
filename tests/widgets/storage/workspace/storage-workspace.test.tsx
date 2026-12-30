@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveItem } from '@entities/drive/drive.type'
@@ -9,7 +9,7 @@ import { QUERY_KEY } from '@shared/query/query-key'
 import { BARS_HEIGHT_VARIABLE } from '@shared/storage/constants/site'
 import koMessages from '@shared/storage/messages/ko.json'
 import { createDriveAsset, createDriveFolderContent } from '@tests/support/create-drive-item'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
@@ -50,7 +50,7 @@ const renderWorkspace = async () => {
             return Response.json({ success: true, data: [FILE], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } })
         return createDataResponse(QUOTA)
     })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, { user: USER, permissions: {} })
     const createScreen = () => (
         <TooltipProvider>

@@ -9,7 +9,7 @@ import { VIEWER_CHANGED_ERROR_CODE } from '@shared/constants/hub-viewer'
 import { VIEWER_ID_HEADER } from '@shared/iidx-rank/constants/viewer'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { IIDX_QUERY_KEY } from '@shared/iidx-rank/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -48,7 +48,7 @@ let respondToSave: () => Response | Promise<Response>
 let respondToRead: () => Response
 
 const openSettings = (profile: MyProfile | null = PROFILE) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (profile) queryClient.setQueryData(IIDX_QUERY_KEY.PROFILE.ME, profile)
     render(<ProfileSettings initialUserId={PROFILE.userId} initialProfile={null} />, { wrapper: createQueryWrapper(queryClient) })
     return queryClient

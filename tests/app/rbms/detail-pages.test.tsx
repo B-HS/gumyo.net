@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { isValidElement, type ReactElement, type ReactNode, Suspense } from 'react'
-import { QueryClient } from '@tanstack/react-query'
 import * as nextServer from 'next/server'
 import ko from '@shared/rbms/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
@@ -12,7 +11,7 @@ const request = mock<(path: string) => Promise<unknown>>()
 mockNextIntl(ko)
 mock.module('next/server', () => ({ ...nextServer, connection: async () => undefined }))
 mock.module('@shared/rbms/api/rbms-server-request', () => ({ fetchRbmsCatalog: request, fetchRbmsRecords: request }))
-mock.module('@shared/query/query-client', () => ({ getQueryClient: () => new QueryClient({ defaultOptions: { queries: { retry: false } } }) }))
+mock.module('@shared/query/query-client', () => ({ getQueryClient: () => createTestQueryClient() }))
 mock.module('@widgets/rbms/player/player-detail', () => ({ PlayerDetail: () => null }))
 mock.module('@widgets/rbms/course/course-detail', () => ({ CourseDetail: () => null }))
 

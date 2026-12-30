@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { TripLikeState } from '@entities/trip/trip/trip.type'
 import ja from '@shared/trip/messages/ja.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -22,7 +21,7 @@ const { tripViewer, tripEditor, community } = ja
 const writeText = mock<(text: string) => Promise<void>>()
 
 const renderActions = (isSignedIn: boolean, like: TripLikeState = { count: 3, liked: false }) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.LIKE(TRIP.id), like)
     render(<PublicTripActions trip={TRIP} sharePath='/s/osaka' shareUrl={SHARE_URL} isSignedIn={isSignedIn} />, {
         wrapper: createQueryWrapper(queryClient),

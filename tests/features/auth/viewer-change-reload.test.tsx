@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, render, waitFor } from '@testing-library/react'
 import { QUERY_KEY } from '@shared/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 
 mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthClient(async () => Response.json(null)) }))
@@ -23,7 +22,7 @@ afterEach(() => {
 })
 
 test('같은 사용자이거나 로그아웃하면 그대로 두고, 다른 사용자가 되면 문서를 새로 읽는다', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     const setSession = (session: object | null) => act(async () => void queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, session))
     queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, { user: USER, permissions: {} })
     render(<ViewerChangeReload userId={USER.id} />, { wrapper: createQueryWrapper(queryClient) })

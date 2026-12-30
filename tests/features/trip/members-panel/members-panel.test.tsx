@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { TripMembersView, TripMemberView } from '@entities/trip/trip/trip.type'
 import { type ActionResult, createActionFailure } from '@shared/api/action-result'
@@ -72,7 +72,7 @@ const VIEW: TripMembersView = {
 
 const renderPanel = () =>
     render(<MembersPanel tripId={TRIP_ID} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
 
 const getRoleSelect = (name: string) => screen.getByLabelText<HTMLSelectElement>(`${name} 권한`)

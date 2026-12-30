@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 import { MailConnectDialog } from '@widgets/gumyo/mail-account-list/mail-connect-dialog.client'
 
@@ -23,7 +22,7 @@ const renderDialog = async ({
     respond = () => createDataResponse(PASSED),
     providers = PROVIDERS,
 }: { respond?: (call: HubCall) => Response; providers?: typeof PROVIDERS } = {}) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     const calls = stubHub((call) => (call.path === '/api/mail/providers' ? createDataResponse(providers) : respond(call)))
     render(<MailConnectDialog open returnPath={RETURN_PATH} onOpenChange={handleOpenChange} />, { wrapper: createQueryWrapper(queryClient) })
     await screen.findByRole('radio', { name: 'Gmail' })

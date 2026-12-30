@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import type { ChartMeta } from '@entities/rbms/chart/chart.schema'
@@ -48,8 +47,7 @@ const CHART: ChartMeta = {
 }
 
 const createPage = () => Response.json({ success: true, data: [CHART], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } })
-const draw = () =>
-    render(<ChartSearch params={PARAMS} />, { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) })
+const draw = () => render(<ChartSearch params={PARAMS} />, { wrapper: createQueryWrapper() })
 
 afterEach(() => mock.restore())
 

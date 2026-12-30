@@ -1,5 +1,4 @@
 import { mock } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
@@ -43,5 +42,4 @@ export const listChanges = (calls: readonly HubCall[]) =>
 export const failWith = (status: number, code: string, details?: Record<string, unknown>) =>
     Response.json({ success: false, error: { code, message: '서버의 문장', details } }, { status })
 
-export const renderScreen = (screen: ReactElement) =>
-    render(screen, { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) })
+export const renderScreen = (screen: ReactElement) => render(screen, { wrapper: createQueryWrapper() })

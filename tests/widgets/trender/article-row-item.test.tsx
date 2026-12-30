@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ArticleListItem } from '@entities/trender/article/article.schema'
 import type { Marks } from '@entities/trender/mark/mark.schema'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { createDataResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -24,7 +25,7 @@ const respond = (call: HubCall) => createDataResponse(isView(call) ? { viewed: t
 
 const renderRows = () =>
     render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider client={createTestQueryClient()}>
             <ul onClick={(event) => event.preventDefault()}>
                 {IDS.map((id) => (
                     <ArticleRowItem key={id} article={createArticle(id)} groupArticleIds={IDS} />

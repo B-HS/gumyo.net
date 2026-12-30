@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -48,7 +47,7 @@ const open = (
         if (path === RECORDS_PATH) return respondRecords()
         return createDataResponse({ chart: null, ranking: [], tables: [] })
     })
-    const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+    const Wrapper = createQueryWrapper()
     render(
         <Wrapper>
             <TooltipProvider>

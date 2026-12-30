@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, waitFor } from '@testing-library/react'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { createDataResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -20,7 +21,7 @@ const createMarks = (viewedArticleIds: number[]) => ({ viewedArticleIds, bookmar
 
 const renderMark = () =>
     render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider client={createTestQueryClient()}>
             <ArticleViewedMark articleId={1} />
         </QueryClientProvider>,
     )

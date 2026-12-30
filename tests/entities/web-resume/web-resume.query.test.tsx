@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, onlineManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, onlineManager, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ActionResult } from '@shared/api/action-result'
 import { QUERY_KEY } from '@shared/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createWebResume } from '@tests/support/create-web-resume'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -27,7 +27,7 @@ const renderResume = () =>
     renderHook(() => ({ resume: useGetWebResume(), update: useUpdateWebResume() }), { wrapper: createQueryWrapper(queryClient) }).result
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    queryClient = createTestQueryClient({ staleTime: Infinity })
     updateWebResumeAction.mockClear()
 })
 

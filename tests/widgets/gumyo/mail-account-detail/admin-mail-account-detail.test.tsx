@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -84,7 +84,7 @@ const renderScreen = ({ account = {}, listSearch = '', canWrite = true, canOpenU
         <TooltipProvider>
             <AdminMailAccountDetail accountId={7} listSearch={listSearch} canWrite={canWrite} canOpenUsers={canOpenUsers} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     return calls
 }

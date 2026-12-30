@@ -56,7 +56,7 @@ const draw = (changes: Partial<Replay>) => {
 
 const openInBrowser = () =>
     render(<ReplayDetail replayId={REPLAY.id} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
 
 afterEach(() => mock.restore())

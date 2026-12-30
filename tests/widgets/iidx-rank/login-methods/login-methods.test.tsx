@@ -1,12 +1,12 @@
 import { afterAll, beforeEach, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import type { Connection } from '@entities/iidx-rank/account/account.dto'
 import { useIdentityTransition } from '@shared/iidx-rank/hooks/use-identity-transition'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -41,7 +41,7 @@ const open = (connection: Connection | null) => {
         if (method !== 'GET') return answerChange()
         return connection ? createDataResponse(connection) : createErrorResponse(503, 'SERVICE_UNAVAILABLE', '실패')
     })
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     render(
         <IdentityTransitionProvider>
             <LoginMethods viewerId={VIEWER_ID} />

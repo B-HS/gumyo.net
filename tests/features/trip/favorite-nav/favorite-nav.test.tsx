@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { TripSummary } from '@entities/trip/trip/trip.type'
 import { AppSidebarContext } from '@features/app-shell/use-app-sidebar'
 import messages from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 
 const USER_ID = 'user-1'
@@ -47,7 +46,7 @@ const createTrip = (id: string, title: string, countryCode?: string): TripSummar
 const TRIPS = [createTrip('trip-1', '오사카 여행 노트', 'JP'), createTrip('trip-2', '타이베이 3일')]
 
 const renderNav = ({ trips, activePath = '/trips', isCollapsed = false }: { trips?: TripSummary[]; activePath?: string; isCollapsed?: boolean }) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (trips) queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.FAVORITES(USER_ID), trips)
 
     return render(

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { ComponentProps } from 'react'
@@ -47,7 +47,7 @@ const renderList = (search = '', props: Partial<ComponentProps<typeof RequestLog
         <TooltipProvider>
             <RequestLogList query={parseListQuery(requestLogListSchema, search)} canListUsers canOpenUsers {...props} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 beforeEach(() => void mock.restore())

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -8,7 +7,7 @@ import type { DocumentFilter } from '@features/rirekisyo/document-list/document-
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
 import { LEAVE_REQUEST_EVENT } from '@shared/ui/request-leave'
 import { createResumeSummary } from '@tests/support/create-japanese-resume'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -29,7 +28,7 @@ const answer = ({ method }: HubCall) =>
         : Response.json({ success: true, data: DOCUMENTS, pagination: { page: 1, limit: 50, total: 2, totalPages: 1 } })
 
 const openNav = (filter: DocumentFilter = 'all') => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const client = createTestQueryClient()
     return render(
         <TooltipProvider>
             <AppSidebarContext value={SIDEBAR}>

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import type { Active, DroppableContainer, Over } from '@dnd-kit/core'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveItem } from '@entities/drive/drive.type'
 import { QUERY_KEY } from '@shared/query/query-key'
 import koMessages from '@shared/storage/messages/ko.json'
 import { createDriveAsset, createDriveFolderContent } from '@tests/support/create-drive-item'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -52,7 +52,7 @@ const createContainer = (id: string): DroppableContainer => ({
 })
 
 const renderDrag = () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(QUERY_KEY.DRIVE.FOLDER_TREE(USER_ID), FOLDERS)
     return renderHook(() => useItemDrag(USER_ID), { wrapper: createQueryWrapper(queryClient) }).result
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveAsset, DriveFolderContent } from '@entities/drive/drive.type'
@@ -7,7 +7,7 @@ import { useStorageStore } from '@features/storage/store/storage-store'
 import { QUERY_KEY } from '@shared/query/query-key'
 import koMessages from '@shared/storage/messages/ko.json'
 import { createDriveAsset, createDriveFolderContent } from '@tests/support/create-drive-item'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -70,7 +70,7 @@ beforeEach(() => {
     files = []
     respondToFiles = null
     respondToFolders = null
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     useStorageStore.getState().reset()
     replace.mockClear()
 })

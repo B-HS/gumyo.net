@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/rbms/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import type { Activity } from '@entities/rbms/activity/activity.schema'
@@ -55,7 +54,7 @@ const RATING: PlayerRating = {
     ],
 }
 
-const createClient = () => new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+const createClient = () => createTestQueryClient({ staleTime: Infinity })
 
 const listRows = (name: string) => within(screen.getByRole('list', { name })).getAllByRole('listitem')
 

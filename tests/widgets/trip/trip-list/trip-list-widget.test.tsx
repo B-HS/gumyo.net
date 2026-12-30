@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import * as navigation from 'next/navigation'
@@ -7,7 +7,7 @@ import type { TripSummary } from '@entities/trip/trip/trip.type'
 import type { TripGlobeProps } from '@features/trip/globe/trip-globe'
 import messages from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -101,7 +101,7 @@ const TAIPEI: TripSummary = {
 }
 
 const renderList = async (trips: TripSummary[] | null = [OSAKA, TAIPEI], initialRoute: string | null = null) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (trips) queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.LIST, trips)
     window.history.replaceState(null, '', initialRoute ? `${LIST_PATH}?route=${initialRoute}&keep=1` : LIST_PATH)
     await act(async () => render(<TripListWidget userId={USER_ID} initialRoute={initialRoute} />, { wrapper: createQueryWrapper(queryClient) }))

@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient, queryOptions } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -23,7 +23,7 @@ const renderList = (initialPage: number, readPage = async (page: number) => crea
     renderHook(
         (page: number) =>
             useConsoleList(queryOptions({ queryKey: ['users', page], queryFn: () => readPage(page) }), { pathname: PATHNAME, query: { page } }),
-        { initialProps: initialPage, wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { initialProps: initialPage, wrapper: createQueryWrapper() },
     )
 
 beforeEach(() => replace.mockClear())

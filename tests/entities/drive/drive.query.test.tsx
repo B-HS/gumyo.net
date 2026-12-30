@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, setSystemTime, test } from 'bun:test'
-import { focusManager, notifyManager, onlineManager, QueryClient, type QueryKey } from '@tanstack/react-query'
+import { focusManager, notifyManager, onlineManager, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { ApiError } from '@shared/api/api-error'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createDriveAsset, createDriveFolder, createDriveFolderContent } from '@tests/support/create-drive-item'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -50,7 +50,7 @@ const listInvalidated = () =>
     Object.entries(STORED_KEYS).flatMap(([name, queryKey]) => (queryClient.getQueryState(queryKey)?.isInvalidated ? [name] : []))
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     Object.values(STORED_KEYS).forEach((queryKey) => queryClient.setQueryData(queryKey, []))
     onUnauthorized.mockClear()
 })

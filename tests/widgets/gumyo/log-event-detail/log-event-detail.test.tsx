@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { parseListQuery } from '@shared/gumyo/lib/list-query'
 import { parsePositiveInt } from '@shared/lib/parse-positive-int'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import { logEventListSchema, toLogEventListQuery } from '@widgets/gumyo/log-event-list/log-event-list-query'
@@ -38,7 +38,7 @@ const LOG_EVENT = {
 }
 
 const renderScreen = (props: Pick<ComponentProps<typeof LogEventDetail>, 'listSearch' | 'canWrite'>) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <LogEventDetail eventId={EVENT_ID} {...props} />

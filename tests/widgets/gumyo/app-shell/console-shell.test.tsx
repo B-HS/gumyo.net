@@ -1,5 +1,4 @@
 import { beforeEach, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -29,7 +28,7 @@ const renderShell = (permissions: Record<string, string[]> = PERMISSIONS, sectio
                 <ConsolePage title='세션'>본문</ConsolePage>
             </ConsoleShell>
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 const openAccountMenu = async () =>

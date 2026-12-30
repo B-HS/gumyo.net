@@ -1,8 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import { AdminOverview } from '@widgets/gumyo/admin-overview/admin-overview.client'
 
@@ -30,7 +30,7 @@ const renderOverview = (dashboard: unknown, access = FULL_ACCESS) => {
             return Response.json({ success: true, data: [], pagination: { page: 1, limit: 8, total: 0, totalPages: 0 } })
         return dashboard === undefined ? createErrorResponse(500, 'INTERNAL', 'broken') : createDataResponse(dashboard)
     })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <AdminOverview {...access} />

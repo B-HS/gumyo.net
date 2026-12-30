@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, setSystemTime, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { getSeverityName } from '@entities/gumyo/log-event/log-event.schema'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -48,7 +48,7 @@ const isListInvalidated = () => queryClient.getQueryState(LIST_KEY)?.isInvalidat
 
 beforeEach(() => {
     setSystemTime(new Date('2026-12-24T15:30:00.000Z'))
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
     queryClient.setQueryData(LIST_KEY, { data: [], pagination: PAGINATION })
 })
 

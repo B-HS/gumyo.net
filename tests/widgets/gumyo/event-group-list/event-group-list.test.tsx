@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -35,7 +34,7 @@ const renderList = async (respond: (call: HubCall) => Response | undefined = () 
         <TooltipProvider>
             <EventGroupList />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     await screen.findByText('업무')
     return { calls, listChanges: () => calls.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => ({ method, path, body })) }

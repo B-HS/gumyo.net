@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -47,7 +46,7 @@ const renderList = (search: string, canOpenUsers = true) =>
         <TooltipProvider>
             <UserList query={parseListQuery(userListQuerySchema, search)} canOpenUsers={canOpenUsers} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 const getRow = (email: string) => {

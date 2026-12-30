@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { FC } from 'react'
 import { calendarEventsQueryOptions, calendarGroupsQueryOptions } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarContextValue } from '@features/calendar/calendar-context/calendar-context'
 import { getMonthGridRange } from '@features/calendar/month-grid/month-grid'
 import { HIDDEN_GROUP, TODAY, VISIBLE_GROUP } from '@tests/support/calendar/render-with-calendar'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -49,7 +48,7 @@ const createPage = (data: readonly unknown[], page = 1, totalPages = 1) =>
 
 const renderSearch = async (respond: (call: HubCall) => Response | Promise<Response>) => {
     const calls = stubHub(respond)
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(calendarEventsQueryOptions(getMonthGridRange(TODAY)).queryKey, [])
     queryClient.setQueryData(calendarGroupsQueryOptions().queryKey, [VISIBLE_GROUP, HIDDEN_GROUP])
 

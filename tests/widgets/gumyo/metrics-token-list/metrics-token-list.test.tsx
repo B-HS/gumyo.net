@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -58,7 +57,7 @@ const renderList = ({
     respond = respondByDefault,
 }: { search?: string; isReadOnly?: boolean; respond?: typeof respondByDefault } = {}) => {
     const calls = stubHub(respond)
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <MetricsTokenList query={parseListQuery(metricsTokenListSchema, search)} canWrite={!isReadOnly} canDelete={!isReadOnly} />

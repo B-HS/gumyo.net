@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { MyOverview } from '@entities/gumyo/my-overview/my-overview.schema'
@@ -31,7 +30,7 @@ const renderOverview = () =>
         <TooltipProvider>
             <ManageOverview user={{ name: '홍길동', email: 'member@example.com', role: 'editor' }} timezone='Asia/Seoul' />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 const getServiceRow = (name: string) => {

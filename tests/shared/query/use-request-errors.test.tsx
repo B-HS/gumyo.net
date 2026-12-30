@@ -1,12 +1,13 @@
 import { expect, mock, test } from 'bun:test'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@testing-library/react'
 import type { FC, PropsWithChildren } from 'react'
 import { ApiError, isSessionEnded } from '@shared/api/api-error'
 import { useRequestErrors } from '@shared/query/use-request-errors'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 
 test('실패한 조회와 변경을 모두 알리고, 화면을 떠나면 멈춘다', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     const Wrapper: FC<PropsWithChildren> = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     const onError = mock()
     const refuse = async () => {

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import * as driveUploadModule from '@entities/drive/drive.upload'
@@ -7,7 +6,7 @@ import { useStorageStore } from '@features/storage/store/storage-store'
 import { ApiError } from '@shared/api/api-error'
 import { QUERY_KEY } from '@shared/query/query-key'
 import koMessages from '@shared/storage/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
@@ -29,7 +28,7 @@ const createFile = (name: string, content = 'a') => new File([content], name)
 const listStatuses = () => useStorageStore.getState().uploads.map(({ status }) => status)
 
 const renderUpload = () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     const keys = [
         QUERY_KEY.DRIVE.QUOTA(USER_ID),
         QUERY_KEY.DRIVE.FOLDER_TREE(USER_ID),

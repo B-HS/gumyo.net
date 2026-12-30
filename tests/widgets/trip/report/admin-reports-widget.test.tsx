@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReportPage, ReportView } from '@entities/trip/community/community.type'
 import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
@@ -9,7 +9,7 @@ import { ApiError } from '@shared/api/api-error'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 import { createPagination } from '@tests/support/create-pagination'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -78,7 +78,7 @@ const respondWithPage = async (url: string) =>
 const respond = mock(respondWithPage)
 
 const renderWidget = (initialPage = 1) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(TRIP_QUERY_KEY.REPORT.LIST(initialPage), createPage(initialPage))
     render(<AdminReportsWidget initialPage={initialPage} />, { wrapper: createQueryWrapper(queryClient) })
 }

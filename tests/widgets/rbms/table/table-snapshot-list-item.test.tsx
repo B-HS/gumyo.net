@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
@@ -20,7 +19,7 @@ const { table } = createTableSnapshot([{ level: '1', entries: [createTableEntry(
 
 const open = (respondSession: () => Response) => {
     stubHub(respondSession)
-    const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+    const Wrapper = createQueryWrapper()
     render(<TableSnapshotListItem table={table} tableUrl='https://bms.example/tables/insane1' />, { wrapper: Wrapper })
 }
 

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createCareerHistoryContent, createJapaneseResumeContent, createResumeSummary } from '@tests/support/create-japanese-resume'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -15,7 +14,7 @@ const DOCUMENT_ID = 7
 
 const createDocument = (type: 'resume' | 'cv' | 'web', data: unknown) => ({ ...createResumeSummary(DOCUMENT_ID, type), data, revision: '7.1' })
 const renderView = () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const client = createTestQueryClient()
     render(<DocumentView documentId={DOCUMENT_ID} />, { wrapper: createQueryWrapper(client) })
 }
 const press = async (name: string) => act(async () => fireEvent.click(screen.getByRole('button', { name })))

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { CommentView } from '@entities/trip/community/community.type'
 import { type ActionResult, createActionFailure } from '@shared/api/action-result'
@@ -7,7 +7,7 @@ import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -70,7 +70,7 @@ let comments: CommentView[] = []
 const respond = mock(async () => Response.json(createSuccessBody(comments)))
 
 const renderWidget = (viewerId: string | null, isPrefetched = true) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (isPrefetched) queryClient.setQueryData(TRIP_QUERY_KEY.COMMUNITY.COMMENTS(POST.id), comments)
     render(<CommentsWidget post={POST} viewer={viewerId === null ? null : { id: viewerId }} />, { wrapper: createQueryWrapper(queryClient) })
 }

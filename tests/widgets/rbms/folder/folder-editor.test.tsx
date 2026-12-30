@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { QueryClient } from '@tanstack/react-query'
 import * as navigation from 'next/navigation'
 import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -9,7 +8,7 @@ import type { TableSnapshot } from '@entities/rbms/table-snapshot/table-snapshot
 import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -55,7 +54,7 @@ let stored: FolderDetail
 let answerSave: (call: HubCall) => Response
 
 const open = (levelLabels: ComponentProps<typeof FolderEditor>['levelLabels'] = LEVEL_LABELS) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(RBMS_QUERY_KEY.FOLDER.DETAIL(FOLDER_ID), FOLDER)
     const calls = stubHub((call) => {
         if (call.path === FOLDER_PATH) return createDataResponse(stored)
@@ -251,7 +250,7 @@ test.each([
     [404, 'IR_FOLDER_NOT_FOUND', text.notFoundTitle],
     [500, 'INTERNAL', text.loadError],
 ])('폴더를 받지 못했을 때 %p 를 나눠 보인다', async (status, code, title) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     stubHub(() => createErrorResponse(status, code, '서버의 문장'))
     render(
         <TooltipProvider>

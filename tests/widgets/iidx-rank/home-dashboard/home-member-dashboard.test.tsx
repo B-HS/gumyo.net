@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -9,7 +8,7 @@ import type { Checker } from '@entities/iidx-rank/checker/checker.dto'
 import type { ImportStatus } from '@entities/iidx-rank/eamusement/eamusement.dto'
 import { DASHBOARD_COMMENTS_SEEN_STORAGE_KEY_PREFIX } from '@shared/iidx-rank/constants/site'
 import ko from '@shared/iidx-rank/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 
@@ -118,7 +117,7 @@ const respondWith = (overrides: Partial<typeof RESPONSES> = {}) => {
 }
 
 const renderDashboard = () => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <HomeMemberDashboard userId={USER_ID} initialProfile={null} />

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -40,7 +39,7 @@ const createPage = (emails: readonly string[]) =>
 
 const readSearch = ({ path }: HubCall) => new URLSearchParams(path.slice(SEARCH_PATH.length)).get('q')
 
-const createWrapper = () => createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+const createWrapper = () => createQueryWrapper()
 
 const renderFilter = (canListUsers = true) =>
     render(<UserFilter pathname='/admin/logs' query={{ level: 'error', page: 3 }} condition={null} canListUsers={canListUsers} />, {

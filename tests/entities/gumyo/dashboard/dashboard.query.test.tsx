@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { dashboardQueryOptions } from '@entities/gumyo/dashboard/dashboard.query'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
 
-const read = () => new QueryClient({ defaultOptions: { queries: { retry: false } } }).fetchQuery(dashboardQueryOptions())
+const read = () => createTestQueryClient().fetchQuery(dashboardQueryOptions())
 
 afterEach(() => void mock.restore())
 

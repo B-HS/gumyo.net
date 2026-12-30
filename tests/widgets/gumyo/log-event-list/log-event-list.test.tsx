@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { ComponentProps } from 'react'
@@ -75,7 +75,7 @@ const renderList = (search = '', props: Partial<ComponentProps<typeof LogEventLi
         <TooltipProvider>
             <LogEventList query={parseListQuery(logEventListSchema, search)} canWrite canListUsers canOpenUsers {...props} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 const readHref = (name: string) => screen.getByRole('link', { name }).getAttribute('href')

@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -63,7 +62,7 @@ const openList = async (search = '', permissions = ALL_PERMISSIONS, answer = res
         <TooltipProvider>
             <AiConnectionList query={parseListQuery(aiConnectionListQuerySchema, search)} {...permissions} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     await screen.findByText(ACTIVE.displayName)
     return calls

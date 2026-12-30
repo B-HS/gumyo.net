@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { type QueryClient, useQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import {
     aiSessionMessagesQueryOptions,
@@ -9,7 +9,7 @@ import {
     useUpdateAiSession,
 } from '@entities/mail/ai-session/ai-session.query'
 import { MAIL_QUERY_KEY } from '@shared/mail/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const PAGE_SIZE = 100
@@ -25,7 +25,7 @@ const session = {
     createdAt: '2026-01-15T10:00:00Z',
 }
 
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const createQueryClient = () => createTestQueryClient()
 
 const createPageResponse = (data: unknown[], { page = 1, total = data.length } = {}) =>
     Response.json({ success: true, data, pagination: { page, limit: PAGE_SIZE, total, totalPages: Math.ceil(total / PAGE_SIZE) } })
