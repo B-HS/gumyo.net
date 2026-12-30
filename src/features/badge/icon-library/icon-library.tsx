@@ -58,7 +58,7 @@ export const IconLibrary: FC<IconLibraryProps> = ({ onAdd, searchRef }) => {
                                         alt=''
                                         width={22}
                                         height={22}
-                                        className='size-5.5 rounded-sm bg-white p-0.5'
+                                        className='size-5.5 rounded-[var(--sp-radius-control)] bg-white p-0.5'
                                     />
                                     <span className='max-w-full truncate'>{label}</span>
                                 </button>
