@@ -133,6 +133,8 @@ describe('보드의 가로 묶음', () => {
         const form = await openSettings()
         await type(within(form).getByRole('combobox', { name: '가로 묶음' }), 'area')
         await act(async () => fireEvent.keyDown(form, { key: 'Escape' }))
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), PATIENCE)
+        await act(async () => Bun.sleep(50))
         expect(listCards('시작 전, 웹')).toEqual(['알림'])
         expect(listCards('시작 전, 서버')).toEqual(['백업'])
         expect(listCards('진행 중, 웹')).toEqual(['표 화면'])
