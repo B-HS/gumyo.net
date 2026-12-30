@@ -18,6 +18,7 @@ import {
     VISIBILITIES,
 } from '@entities/memo/database/database.schema'
 import { arrangeProperties, type MemoSourceMap } from '@entities/memo/database/database-parts'
+import { canHaveDefault, cleanDefault } from '@entities/memo/database/default-value'
 import { nameProperties } from '@entities/memo/database/formula-text'
 import { createOptionDrafts, listNewOptions, listOptionSteps, type OptionStep } from '@entities/memo/database/option-draft'
 import { findOtherSide } from '@entities/memo/database/relation-change'
@@ -27,6 +28,7 @@ import { OptionListForm } from '@features/memo/database/option-list-form'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { DateFormatFields } from '@features/memo/property-form/date-format-fields'
+import { DefaultValueField } from '@features/memo/property-form/default-value-field'
 import { FormulaField } from '@features/memo/property-form/formula-field'
 import { NumberFormatFields } from '@features/memo/property-form/number-format-fields'
 import { RelationFields } from '@features/memo/property-form/relation-fields'
@@ -111,10 +113,13 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
     const canChangeType = property === null || !CONNECTED_TYPES.includes(property.type)
     const changedTypes = canChangeType ? FREE_TYPES : [type]
     const typeChoices = property === null ? NEW_TYPES : changedTypes
+    const options = drafts.filter((draft) => draft.name.trim() !== '')
+    const saidConfig = cleanDefault(config, type, options)
 
     const handleTypeChange = async (next: PropertyType) => {
         setType(next)
         setConversion(null)
+        if (property !== null) setConfig(next === property.type ? firstConfig : {})
         if (property === null) {
             setConfig({})
             const names = [t('database.statusGroup.todo'), t('database.statusGroup.in_progress'), t('database.statusGroup.complete')] as const
@@ -147,7 +152,7 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
             id: propertyId,
             name: name.trim(),
             type,
-            config: button === null ? config : { ...config, automationId: button.id },
+            config: button === null ? saidConfig : { ...saidConfig, automationId: button.id },
             ...(hasOptions({ type }) ? { options: listNewOptions(drafts) } : {}),
             ...(type === 'relation' && mirrorName !== null ? { mirror: { name: mirrorName.trim() } } : {}),
         })
@@ -164,19 +169,20 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
 
     const change = async (changed: MemoProperty) => {
         if (hasOtherType && (await changeType(changed.id, type)) === null) return false
+        /** Before the default, which can be one of them. */
+        for (const step of hasDrafts ? listOptionSteps(changed.options, drafts) : []) {
+            if ((await runStep(changed.id, step)) === null) return false
+        }
         const newName = name.trim()
         const isMirrorNew = (otherSide === null) !== (mirrorName === null)
         const changes = {
             ...(newName === changed.name ? {} : { name: newName }),
-            ...(isSameConfig(config, firstConfig) ? {} : { config }),
+            ...(isSameConfig(saidConfig, firstConfig) ? {} : { config: saidConfig }),
             ...(isMirrorNew ? { mirror: mirrorName === null ? null : { name: mirrorName.trim() } } : {}),
         }
         if (Object.keys(changes).length > 0 && (await changeProperty(changed.id, changes)) === null) return false
         if (otherSide !== null && mirrorName !== null && mirrorName.trim() !== otherSide.name)
             if ((await changeProperty(otherSide.id, { name: mirrorName.trim() })) === null) return false
-        for (const step of hasDrafts ? listOptionSteps(changed.options, drafts) : []) {
-            if ((await runStep(changed.id, step)) === null) return false
-        }
         if (visibility === (source.settings.layout[changed.id] ?? 'shown')) return true
         return (await changeVisibility(source, changed.id, visibility)) !== null
     }
@@ -268,6 +274,9 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
                     </FormField>
                 ) : null}
                 {hasDrafts ? <OptionListForm drafts={drafts} hasGroups={type === 'status'} onChange={setDrafts} /> : null}
+                {canHaveDefault(type) && !hasOtherType ? (
+                    <DefaultValueField property={{ type, options, config: saidConfig }} onChange={setConfig} />
+                ) : null}
                 {isTitle ? null : (
                     <FormField label={t('database.visibilityLabel')} htmlFor={`${id}-visibility`}>
                         <OptionSelect

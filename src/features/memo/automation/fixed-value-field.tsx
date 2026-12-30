@@ -16,10 +16,19 @@ import { ChoiceChips } from '@features/memo/row-filter/choice-chips'
 import { DateInput } from '@shared/ui/date-input'
 import { OptionSelect } from '@shared/ui/option-select'
 
-type FixedValueFieldProps = { property: MemoProperty; given: GivenValue; label: string; onChange: (given: GivenValue) => void }
+type FixedValueFieldProps = {
+    property: MemoProperty
+    given: GivenValue
+    label: string
+    /** Offers to give nothing, for a value that need not be there. */
+    noneLabel?: string
+    onChange: (given: GivenValue) => void
+}
+
+const NOTHING = ''
 
 /** A value that is the same every time, in the way that goes with the type of its property. */
-export const FixedValueField: FC<FixedValueFieldProps> = ({ property, given, label, onChange }) => {
+export const FixedValueField: FC<FixedValueFieldProps> = ({ property, given, label, noneLabel, onChange }) => {
     const t = useTranslations('memo')
     const me = useMe()
     const people = usePeople()
@@ -35,9 +44,12 @@ export const FixedValueField: FC<FixedValueFieldProps> = ({ property, given, lab
         return (
             <OptionSelect
                 aria-label={label}
-                options={options.map(({ id, name }) => ({ value: id, label: name }))}
-                value={chosen[0] ?? ''}
-                onValueChange={(id) => onChange(createOptionValue(type, [id]))}
+                options={[
+                    ...(noneLabel === undefined ? [] : [{ value: NOTHING, label: noneLabel }]),
+                    ...options.map(({ id, name }) => ({ value: id, label: name })),
+                ]}
+                value={chosen[0] ?? NOTHING}
+                onValueChange={(id) => onChange(id === NOTHING ? null : createOptionValue(type, [id]))}
             />
         )
     }
@@ -70,7 +82,9 @@ export const FixedValueField: FC<FixedValueFieldProps> = ({ property, given, lab
                 <DateInput
                     ariaLabel={label}
                     value={value !== null && 'date' in value ? toDay(value.date.from) : null}
+                    clearLabel={noneLabel}
                     onChange={(day) => onChange({ date: { from: day, to: null, timeZone: null } })}
+                    onClear={noneLabel === undefined ? undefined : () => onChange(null)}
                 />
             )
         case 'person': {

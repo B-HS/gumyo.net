@@ -35,6 +35,7 @@ export const listCalculations = ({ type }: MemoProperty): readonly CalculationFu
 
 /** What a value is made of. An option or a person counts by itself. */
 const listParts = (value: MemoValue): readonly string[] => {
+    if ('verification' in value) return [`${value.verification.until}`]
     const [inside] = Object.values(value)
     return Array.isArray(inside) ? inside.map((part) => JSON.stringify(part)) : [JSON.stringify(inside)]
 }

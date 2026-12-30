@@ -5,6 +5,9 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 /** The page itself knows these, or the hub works them out. Nobody writes them. */
 const READ_TYPES: readonly PropertyType[] = ['rollup', 'formula', 'unique_id', 'created_time', 'created_by', 'edited_time', 'edited_by', 'button']
 
+/** The hub gives only so many rows of a relation with the values of a row. */
+export const RELATED_SHOWN = 100
+
 const LIST_SEPARATOR = ', '
 
 const OPTION_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status']

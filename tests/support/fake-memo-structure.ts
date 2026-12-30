@@ -57,6 +57,11 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
         if (source === undefined) return createErrorResponse(404, 'MEMO_SOURCE_NOT_FOUND', id)
         if (part === 'restore') return saveSource({ ...source, trashedAt: null })
         if (method === 'DELETE') return saveSource({ ...source, trashedAt: DELETED_AT })
+        if (part === 'move') {
+            const moved = { ...source, ...body }
+            saveView(createMemoView({ id: `${id}-moved`, pageId: moved.databaseId, sourceId: id, position: `a${state.views.size}` }))
+            return saveSource(moved)
+        }
         if (part !== 'properties') return saveSource({ ...source, ...body })
         const sent: Partial<MemoProperty> = body
         if (source.properties.some(({ name }) => name === sent.name)) return createErrorResponse(409, 'MEMO_NAME_TAKEN', `${sent.name}`)

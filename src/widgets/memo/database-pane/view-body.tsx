@@ -43,7 +43,9 @@ export const ViewBody: FC<ViewBodyProps> = ({ state, className, onDialogOpen }) 
             chosenRowIds={new Set(chosenRows.map(({ id }) => id))}
             getRowHref={state.getRowHref}
             listRowActions={state.listRowActions}
+            hasDefaultTemplate={state.defaultTemplate !== undefined}
             onRowCreate={state.addRow}
+            onRowStart={state.startRow}
             onRowOpen={state.openRow}
             onRowsChoose={state.setChosenIds}
             onFilter={state.setFilterOpened}

@@ -14,6 +14,13 @@ export const memoDateSchema = z.object({
 /** `name` is what somebody calls it, and `address` is empty when nobody has written it. */
 export const memoPlaceSchema = z.object({ name: z.string(), address: z.string().default(''), latitude: z.number(), longitude: z.number() })
 
+/** Somebody has looked at the row and says that it is right, until a day or for good. The hub knows who and when. */
+export const memoVerificationSchema = z.object({
+    until: z.string().nullable().default(null),
+    by: z.string().nullable().default(null),
+    at: z.string().nullable().default(null),
+})
+
 const madeSchema = z.union([
     z.object({ text: z.string() }),
     z.object({ number: z.number() }),
@@ -39,6 +46,7 @@ export const memoValueSchema = z.union([
     z.object({ multi_select: ids }),
     z.object({ date: memoDateSchema }),
     z.object({ place: memoPlaceSchema }),
+    z.object({ verification: memoVerificationSchema }),
     z.object({ person: ids }),
     z.object({ files: ids }),
     z.object({ relation: ids }),
@@ -57,4 +65,5 @@ export type MemoValues = Readonly<Record<string, MemoValue>>
 export type MemoValueChanges = Readonly<Record<string, MemoValue | null>>
 export type MemoDateValue = z.output<typeof memoDateSchema>
 export type MemoPlace = z.output<typeof memoPlaceSchema>
+export type MemoVerification = z.output<typeof memoVerificationSchema>
 export type MemoMade = z.output<typeof memoMadeSchema>

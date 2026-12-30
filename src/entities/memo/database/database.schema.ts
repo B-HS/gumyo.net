@@ -27,6 +27,7 @@ export const PROPERTY_TYPES = [
     'edited_time',
     'edited_by',
     'button',
+    'verification',
 ] as const
 export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar', 'euro', 'yen', 'yuan', 'pound'] as const
 export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const

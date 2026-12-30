@@ -132,6 +132,17 @@ describe('the order of rows', () => {
         expect(sortIds({ propertyId: 'day', direction: 'desc' })).toBe('bacd')
     })
 
+    test('what somebody has looked at is sorted by the time of that, and can be asked for', () => {
+        const property = createMemoProperty('verification', { id: 'looked' })
+        const createLooked = (id: string, at: string) => createRow(id, { looked: { verification: { until: null, by: 'user-1', at } } })
+        const rows = [createRow('never'), createLooked('late', '2026-12-20T00:00:00.000Z'), createLooked('early', '2026-12-01T00:00:00.000Z')]
+        const context = { ...CONTEXT, properties: [property] }
+        const isNever = createRowTest({ match: 'all', conditions: [{ propertyId: 'looked', operator: 'empty' }] }, context)
+
+        expect(sortRows(rows, [{ propertyId: 'looked', direction: 'asc' }], [property]).map(({ id }) => id)).toEqual(['early', 'late', 'never'])
+        expect(rows.filter((row) => isNever?.(row)).map(({ id }) => id)).toEqual(['never'])
+    })
+
     test('options are in their own order, and what is the same keeps its place', () => {
         expect(sortIds({ propertyId: 'status', direction: 'asc' })).toBe('bacd')
         expect(sortIds()).toBe('abcd')

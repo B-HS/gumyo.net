@@ -61,6 +61,9 @@ export const MEMO_QUERY_KEY = {
     HUB_VALUES: (sourceId: string, propertyIds: readonly string[], version: number) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'hub-values', sourceId, propertyIds, version] as const,
     ROW_VALUES: (pageId: string, version: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'row-values', pageId, version] as const,
+    KEPT_VALUES: (sourceId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'kept-values', sourceId] as const,
+    RELATED_ROWS: (pageId: string, propertyId: string, version: number) =>
+        [...QUERY_KEY.VIEWER.ALL, 'memo', 'related-rows', pageId, propertyId, version] as const,
     FORMULA_CHECK: (sourceId: string, expression: string, pageId: string | null) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'formula-check', sourceId, expression, pageId] as const,
     SEARCH: (words: string, filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter] as const,

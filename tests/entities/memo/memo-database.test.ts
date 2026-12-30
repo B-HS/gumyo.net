@@ -37,6 +37,19 @@ describe.each(databases)('a database in %s', (_, open) => {
         expect(await database.readProgress()).toEqual({ queue: [], cursor: null })
     })
 
+    test('keeps what the hub has worked out for a source as long as the source is there', async () => {
+        const database = await open()
+        const values = new Map([['row', { score: { formula: { number: 7 } } }]])
+        expect(await database.readHubValues('source')).toBeNull()
+        await database.writeHubValues('source', values)
+        await database.writeHubValues('other', new Map())
+        expect(await database.readHubValues('source')).toEqual(values)
+
+        await database.commitStructure({ sources: [], views: [], deletedSourceIds: ['source'], deletedViewIds: [] })
+        expect(await database.readHubValues('source')).toBeNull()
+        expect(await database.readHubValues('other')).toEqual(new Map())
+    })
+
     test('keeps how databases are made, and forgets what the hub has deleted', async () => {
         const database = await open()
         const source = createMemoSource({ id: 'source', databaseId: 'tasks' })

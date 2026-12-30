@@ -17,7 +17,7 @@ type ViewFootProps = Pick<BottomBarProps, 'placement' | 'className'> & { state: 
 export const ViewFoot: FC<ViewFootProps> = ({ state, onDialogOpen, ...bar }) => {
     const t = useTranslations('memo')
     const { connection } = useMemoState()
-    const { view, source, rows, shown, chosenRows, templates, isReadOnly, isCopying, addRowOf, removeAll, chooseNone } = state
+    const { view, source, rows, shown, chosenRows, templates, defaultTemplate, isReadOnly, isCopying, addRowOf, removeAll, chooseNone } = state
 
     const renderStatus = () => {
         if (chosenRows.length > 0)
@@ -45,7 +45,7 @@ export const ViewFoot: FC<ViewFootProps> = ({ state, onDialogOpen, ...bar }) => 
         return (
             <NewRowButton
                 templates={templates}
-                defaultTemplate={templates.find(({ id }) => id === source.settings.defaultTemplateId)}
+                defaultTemplate={defaultTemplate}
                 isBusy={isCopying}
                 onCreate={(template) => void addRowOf(template)}
                 onManage={() => onDialogOpen({ type: 'templates', source, viewId: view.id })}
