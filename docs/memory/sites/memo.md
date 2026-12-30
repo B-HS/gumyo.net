@@ -299,6 +299,22 @@
 
 ![휴대전화의 일정](../images/2026-12-29-memo-calendar-event-phone.jpg)
 
+![메모의 제목 아래에 이은 것](../images/2026-12-29-memo-links.jpg)
+
+![어두운 화면의 이은 것](../images/2026-12-29-memo-links-dark.jpg)
+
+![휴대전화의 이은 것](../images/2026-12-29-memo-links-phone.jpg)
+
+![메일 잇기](../images/2026-12-29-memo-links-mail.jpg)
+
+![저장소의 파일 잇기](../images/2026-12-29-memo-links-files.jpg)
+
+![블로그 초안으로 보내기](../images/2026-12-29-memo-links-blog.jpg)
+
+![메일을 메모로 보내기](../images/2026-12-29-memo-links-clip-mail.jpg)
+
+![기사를 메모로 보내기](../images/2026-12-29-memo-links-clip-article.jpg)
+
 ## 주소
 
 | 화면 | 주소 |
@@ -734,7 +750,7 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 
 ## 캘린더 일정
 
-`entities/memo/calendar`(날마다의 할 일로 바꾸기), `entities/memo/connection`(메모와 이은 것), `features/memo/calendar`, `widgets/memo/calendar-pane`, `features/memo/database-view/month-grid.tsx`(데이터베이스의 캘린더와 함께 쓰는 달)
+`entities/memo/calendar`(날마다의 할 일로 바꾸기), `features/memo/calendar`, `widgets/memo/calendar-pane`, `features/memo/database-view/month-grid.tsx`(데이터베이스의 캘린더와 함께 쓰는 달)
 
 - 일정은 캘린더에만 있다. 메모 앱은 캘린더의 API 로 읽고 쓴다. 그래서 어느 쪽에서 고쳐도 같은 일정이다. 메모의 것으로 옮기거나 베끼지 않는다.
 - 캘린더를 쓴 적이 없는 계정이면 함께 볼지 먼저 묻는다. "쓰지 않기" 를 고르면 메모의 날짜와 리마인더만 보이고, 설정의 "캘린더 일정 보기" 로 언제든 바꾼다.
@@ -749,6 +765,20 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 - 다른 곳에서 고친 일정은 실시간의 `calendar` 와 `connected` 로 안다. 주기로 묻지 않는다.
 - 모르는 종류의 이은 것은 버린다(`createKnownListSchema`). hub 가 종류를 먼저 늘려도 화면이 깨지지 않는다.
 - 일정을 끌어 옮기는 것은 실제 브라우저에서 확인하지 못했다.
+
+## 다른 사이트와 잇기
+
+`entities/hub-memo`(이은 것의 모양과 API, 여러 사이트가 함께 쓴다), `features/memo-clip`(메일, trend, 저장소에서 메모로 보내는 창), `features/memo/connection`(메모 앱에서 잇기), `widgets/memo/memo-dialogs` 의 `connection-dialogs`, `stored-file-dialog`, `blog-draft-dialog`
+
+- 이은 것은 메모의 제목 아래에 나온다. 일정은 메모 앱에서, 메일과 기사와 글은 그 사이트에서, 저장소의 파일은 창에서 연다. 원래 것이 지워졌으면 이름만 남고 열리지 않는다.
+- 메모의 메뉴 "일정, 메일, 파일 잇기" 에서 찾아 잇는다. 기사는 trend 에서만 보낸다.
+- 메일의 메뉴, trend 의 기사, 저장소의 파일 메뉴에 "메모로 보내기" 가 있다. 새 메모를 만들거나 있는 메모에 잇는다. 이 사이트들의 다른 동작은 그대로다. 메모 앱을 쓸 수 있는 사람(지금은 관리자)에게만 보인다.
+- 새 메모의 `id` 는 창을 열 때 정한다. 답을 받지 못해 다시 눌러도 메모가 둘이 되지 않는다.
+- 메일은 제목만 옮긴다. 글까지 옮길지는 보내는 사람이 고른다. 옮긴 글은 메모의 본문이라 함께 보는 사람에게도 보인다. 이은 메일은 나에게만 보인다.
+- 파일은 복사하지 않는다. 저장소에서 지우면 메모에서도 열리지 않는다.
+- 블로그에는 초안으로만 보낸다. 공개와 예약은 블로그에서 한다. 전에 보낸 초안이 있으면 거기에 다시 넣는다. 이미 공개한 글이면 독자가 보는 글은 그대로 두고 블로그의 고치던 글에만 들어간다. 그 사이 블로그에서 고쳤으면 물어본 뒤에만 덮어쓴다. 공개를 예약한 글에는 보내지 않고, 새 초안은 만들 수 있다. 첨부, 그림, 댓글, 다른 메모로 가는 링크는 빠지고, 빠진 그림의 수를 알린다.
+- 보내는 창의 글은 사이트의 메시지에 넣지 않고 창과 함께 받는다(`shared/messages/memo-clip`). 방문자 대부분은 그 창을 열지 않기 때문이다.
+- `scripts/check-imports.ts` 의 `SHARED_DATA_FOLDERS` 가 `entities/hub-memo` 를 여러 사이트가 쓰는 폴더로 허용한다.
 
 ## 가져오기와 내보내기
 
