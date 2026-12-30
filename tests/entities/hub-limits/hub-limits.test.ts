@@ -63,6 +63,6 @@ const KNOWN_LIMITS = {
 
 describe('the limits that the hub has', () => {
     test('are the ones that the sites know', () => {
-        expect(KNOWN_LIMITS).toEqual(limits)
+        expect(limits).toEqual(KNOWN_LIMITS)
     })
 })
