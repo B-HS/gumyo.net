@@ -77,7 +77,7 @@ export const AppShell: FC<AppShellProps> = ({
         const focused = document.activeElement
         const setIsRailCollapsed = isTight ? setIsTightCollapsed : setIsWideCollapsed
         flushSync(() => setIsRailCollapsed(!isRailCollapsed))
-        if (focused?.isConnected === false) toggleRef.current?.focus()
+        if (focused?.isConnected === false || focused?.closest('[inert]')) toggleRef.current?.focus()
     }
 
     const handleSheetClick = (event: MouseEvent) => {
@@ -118,7 +118,7 @@ export const AppShell: FC<AppShellProps> = ({
                         aria-label={labels.navigation}
                         style={isCollapsed || resize === undefined || resize.width === null ? undefined : { width: resize.width }}
                         className={cn(
-                            'hidden shrink-0 flex-col overflow-hidden border-e border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-180 ease-standard md:flex print:hidden',
+                            'hidden shrink-0 flex-col overflow-clip border-e border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-180 ease-standard md:flex print:hidden',
                             isCollapsed ? 'w-rail-icon' : 'w-rail',
                             resize !== undefined && 'relative has-data-[dragging=true]:transition-none',
                         )}>
@@ -136,7 +136,12 @@ export const AppShell: FC<AppShellProps> = ({
                                 onClick={toggle}>
                                 <ToggleIcon aria-hidden='true' className='size-4' />
                             </BarIconButton>
-                            {isCollapsed ? null : <div className='min-w-0 truncate text-xs leading-normal'>{brand}</div>}
+                            <div
+                                inert={isCollapsed}
+                                aria-hidden={isCollapsed || undefined}
+                                className={cn('min-w-0 truncate text-xs leading-normal', isCollapsed && '**:text-clip')}>
+                                {brand}
+                            </div>
                         </div>
                         <VirtualScroll
                             className='flex min-h-0 flex-1 flex-col'

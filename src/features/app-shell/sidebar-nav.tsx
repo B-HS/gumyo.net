@@ -1,6 +1,7 @@
 'use client'
 
 import type { FC, ReactNode } from 'react'
+import { SidebarFold } from '@features/app-shell/sidebar-fold'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { hasNavChildren, isNavItemActive, isNavParentActive, type NavActiveTarget } from '@shared/lib/nav-active'
@@ -31,20 +32,22 @@ export const SidebarNav: FC<SidebarNavProps> = ({ label, items, activePath, link
                             isActive={isNavParentActive(activePath, item, isCollapsed)}
                             linkComponent={linkComponent}
                         />
-                        {!isCollapsed && hasNavChildren(item) ? (
-                            <ul className='flex flex-col'>
-                                {item.children.map((child) => (
-                                    <li key={child.href}>
-                                        <SidebarNavLink
-                                            isNested
-                                            href={child.href}
-                                            label={child.label}
-                                            isActive={isNavItemActive(activePath, child)}
-                                            linkComponent={linkComponent}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
+                        {hasNavChildren(item) ? (
+                            <SidebarFold isFolded={isCollapsed}>
+                                <ul className='flex flex-col'>
+                                    {item.children.map((child) => (
+                                        <li key={child.href}>
+                                            <SidebarNavLink
+                                                isNested
+                                                href={child.href}
+                                                label={child.label}
+                                                isActive={isNavItemActive(activePath, child)}
+                                                linkComponent={linkComponent}
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
+                            </SidebarFold>
                         ) : null}
                     </li>
                 ))}

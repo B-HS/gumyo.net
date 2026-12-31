@@ -19,6 +19,7 @@ export const createMailboxAccount = (changes: Partial<MailboxAccount> = {}): Mai
     displayName: 'Test User',
     signature: null,
     isActive: true,
+    savesAttachments: false,
     lastSyncAt: TIMESTAMP,
     lastSyncStatus: 'success',
     ...changes,
@@ -60,6 +61,8 @@ export const createMailboxAttachment = (changes: Partial<MailboxAttachment> = {}
     sizeBytes: 1024,
     isInline: false,
     contentId: null,
+    assetId: null,
+    assetFolderId: null,
     ...changes,
 })
 

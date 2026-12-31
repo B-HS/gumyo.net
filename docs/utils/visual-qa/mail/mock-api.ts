@@ -20,6 +20,7 @@ type Account = {
     displayName: string | null
     signature: string | null
     isActive: boolean
+    savesAttachments: boolean
     lastSyncAt: string | null
     lastSyncStatus: string | null
     createdAt: string
@@ -41,6 +42,8 @@ type Attachment = {
     sizeBytes: number | null
     isInline: boolean
     contentId: string | null
+    assetId?: number
+    assetFolderId?: string
 }
 type Message = {
     id: number
@@ -320,6 +323,7 @@ const createSeed = (): State => {
             displayName: '개인 Gmail',
             signature: '홍길동 드림\nSharp Studio · 프런트엔드',
             isActive: true,
+            savesAttachments: true,
             lastSyncAt: iso(3 * MINUTE),
             lastSyncStatus: 'success',
             createdAt: iso(400 * DAY),
@@ -332,6 +336,7 @@ const createSeed = (): State => {
             displayName: '네이버 메일',
             signature: null,
             isActive: true,
+            savesAttachments: false,
             lastSyncAt: iso(2 * HOUR),
             lastSyncStatus: 'error',
             createdAt: iso(300 * DAY),
@@ -344,6 +349,7 @@ const createSeed = (): State => {
             displayName: null,
             signature: null,
             isActive: true,
+            savesAttachments: false,
             lastSyncAt: iso(25 * MINUTE),
             lastSyncStatus: 'success',
             createdAt: iso(100 * DAY),
@@ -431,6 +437,8 @@ const createSeed = (): State => {
                 sizeBytes: 2_483_221,
                 isInline: false,
                 contentId: null,
+                assetId: 501,
+                assetFolderId: 'folder-mail',
             })
             attachments.push({
                 id: id * 10 + 2,
@@ -1207,6 +1215,7 @@ const server = Bun.serve({
                 displayName: input.displayName ?? null,
                 signature: null,
                 isActive: true,
+                savesAttachments: false,
                 lastSyncAt: iso(0),
                 lastSyncStatus: 'success',
                 createdAt: iso(0),

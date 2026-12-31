@@ -10,6 +10,7 @@ export const SETTINGS_SECTIONS = [
     'connect',
     'transfer',
     'webhooks',
+    'app',
     'developer',
 ] as const
 

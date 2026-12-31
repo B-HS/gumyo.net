@@ -3111,6 +3111,7 @@
                 "ai": "AI",
                 "transfer": "Import and export",
                 "webhooks": "Webhooks",
+                "app": "Install the app",
                 "developer": "Developer",
                 "connect": "Use memos from other AI apps"
             },
@@ -3124,6 +3125,7 @@
                 "ai": "Which AI answers, and how memos are found",
                 "transfer": "Notion, Evernote, Markdown files and ZIP",
                 "webhooks": "Tell other services when memos change",
+                "app": "The apps for iPhone and Mac",
                 "developer": "For programs that use the API",
                 "connect": "Connect apps such as Claude Code and Codex"
             },
@@ -3196,6 +3198,16 @@
             "label": "App tools",
             "inbox": "Notifications",
             "inboxUnread": "Notifications, {count} unread"
+        },
+        "appInstall": {
+            "description": "The apps are in no store, so they come from here. An iPhone has to be registered with the developer account.",
+            "none": "There is no app yet",
+            "install": "Install",
+            "download": "Download",
+            "onPhone": "Open this page in Safari on the iPhone to install it",
+            "forbidden": "Only administrators can install the app.",
+            "loadFailed": "The apps could not be loaded",
+            "failed": "The app could not be fetched. Try again."
         }
     }
 }

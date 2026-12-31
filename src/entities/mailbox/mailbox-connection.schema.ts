@@ -71,7 +71,7 @@ export type NewMailboxAccount = NewMailboxAccountBase &
 export type LinkedGmailAccount = { provider: 'gmail'; email: string; betterAuthAccountId: string }
 
 /** `null` clears the name or the signature. A missing value stays as it is. */
-export type MailboxAccountChanges = { displayName?: string | null; signature?: string | null; isActive?: boolean }
+export type MailboxAccountChanges = { displayName?: string | null; signature?: string | null; isActive?: boolean; savesAttachments?: boolean }
 
 /** `null` returns to the server of the provider. The hub wants the password again when it would be sent to another server or without TLS. */
 export type MailboxConnectionChanges = {

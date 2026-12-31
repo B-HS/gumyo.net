@@ -20,7 +20,7 @@ const REACHES = [
 const ACTIONS = ['read', 'write', 'send', 'delete'] as const
 const HEAD_CLASS_NAME = 'h-8 border-b border-border text-2xs font-normal text-muted-foreground'
 
-/** Table with a line for each resource and a checkbox for each thing that a program may do with it. */
+/** Table with a line for each resource and a checkbox for each thing that a program may do with it. What few resources have gets a line of its own. */
 export const ApiPermissionPicker: FC<ApiPermissionPickerProps> = ({ choices, value, disabled = false, onChange }) => {
     const chosen = new Set(value)
 
@@ -29,6 +29,16 @@ export const ApiPermissionPicker: FC<ApiPermissionPickerProps> = ({ choices, val
         onChange(choices.map(({ name }) => name).filter((name) => (changed.has(name) ? isChosen : chosen.has(name))))
     }
 
+    const renderCheckbox = ({ name }: PermissionChoice) => (
+        <Checkbox
+            aria-label={describeApiPermission(name)}
+            checked={chosen.has(name)}
+            disabled={disabled}
+            onCheckedChange={(checked) => changeChosen([name], checked === true)}
+            className='align-middle after:absolute after:inset-0'
+        />
+    )
+
     return (
         <div className='flex flex-col gap-3'>
             {REACHES.map(({ reach, description }) => {
@@ -36,8 +46,9 @@ export const ApiPermissionPicker: FC<ApiPermissionPickerProps> = ({ choices, val
                 if (ofReach.length === 0) return null
 
                 const label = getReachLabel(reach)
-                const resources = [...new Set(ofReach.map(({ resource }) => resource))]
                 const actions = ACTIONS.filter((action) => ofReach.some((choice) => choice.action === action))
+                const rare = ofReach.filter((choice) => ACTIONS.every((action) => action !== choice.action))
+                const resources = [...new Set(ofReach.filter((choice) => !rare.includes(choice)).map(({ resource }) => resource))]
                 const readNames = ofReach.filter(({ action }) => action === 'read').map(({ name }) => name)
                 const isEveryReadChosen = readNames.every((name) => chosen.has(name))
 
@@ -86,18 +97,18 @@ export const ApiPermissionPicker: FC<ApiPermissionPickerProps> = ({ choices, val
 
                                             return (
                                                 <td key={action} className='relative h-9 text-center align-middle'>
-                                                    {choice ? (
-                                                        <Checkbox
-                                                            aria-label={describeApiPermission(choice.name)}
-                                                            checked={chosen.has(choice.name)}
-                                                            disabled={disabled}
-                                                            onCheckedChange={(checked) => changeChosen([choice.name], checked === true)}
-                                                            className='align-middle after:absolute after:inset-0'
-                                                        />
-                                                    ) : null}
+                                                    {choice ? renderCheckbox(choice) : null}
                                                 </td>
                                             )
                                         })}
+                                    </tr>
+                                ))}
+                                {rare.map((choice) => (
+                                    <tr key={choice.name} className='border-b border-border last:border-b-0 hover:bg-muted/40'>
+                                        <th scope='row' colSpan={Math.max(actions.length, 1)} className='h-9 truncate ps-2.5 text-start font-normal'>
+                                            {`${getResourceLabel(choice.resource)} ${getActionLabel(choice.action)}`}
+                                        </th>
+                                        <td className='relative h-9 w-14 text-center align-middle'>{renderCheckbox(choice)}</td>
                                     </tr>
                                 ))}
                             </tbody>

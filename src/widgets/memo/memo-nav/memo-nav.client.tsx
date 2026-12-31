@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import {
     Archive,
     FileText,
-    Folder,
     Globe,
     Hash,
     House,
@@ -17,7 +16,6 @@ import {
     SlidersHorizontal,
     Star,
     StarOff,
-    Table2,
     Trash2,
     Users,
 } from 'lucide-react'
@@ -94,9 +92,9 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
     const smartFolders = listSmartFolders(pages)
     const smartCounts = useSmartCounts(smartFolders)
     const favorites = listFavorites(pages)
-    const rows = createFolderRows(groupPlacesByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
+    const rows = createFolderRows(groupPlacesByParent(pages), isOpen)
     const archivedCount = listPages(pages, ARCHIVE_VIEW).length
-    const receivedRows = createFolderRows(groupReceivedPlaces(pages), (folderId) => !isCollapsed && isOpen(folderId))
+    const receivedRows = createFolderRows(groupReceivedPlaces(pages), isOpen)
     const sharedCount = listPages(pages, SHARED_VIEW).length
     const { data: invites = [] } = useQuery(receivedInvitesQueryOptions())
     const publishedCount = listPages(pages, PUBLICATIONS_VIEW).length
@@ -108,34 +106,22 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
     const { toggleFavorite } = useMemoCommands()
     const getAddressName = useAddressName()
 
-    /** The narrow sidebar has no room for the arrows of a tree. */
-    const renderPlaces = (label: string, places: readonly MemoFolderRow[]) =>
-        isCollapsed ? (
-            places.map(({ folder }) => (
-                <SidebarNavLink
-                    key={folder.id}
-                    href={getPageHref(folder)}
-                    label={getName(folder)}
-                    icon={<PageIcon icon={folder.icon} fallback={isDatabase(folder) ? Table2 : Folder} className='size-4' />}
-                    isActive={folder.id === databaseId || (databaseId === null && isActive({ type: 'folder', folderId: folder.id }))}
-                    linkComponent={MemoLink}
-                />
-            ))
-        ) : (
-            <FolderTree
-                label={label}
-                rows={places}
-                counts={placeCounts}
-                selectedId={databaseId ?? (view?.type === 'folder' ? view.folderId : null)}
-                getName={getName}
-                getHref={getPageHref}
-                renderMenu={(place, row) => (
-                    <ActionContextMenu items={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
-                )}
-                canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
-                onToggle={toggle}
-            />
-        )
+    const renderPlaces = (label: string, places: readonly MemoFolderRow[]) => (
+        <FolderTree
+            label={label}
+            isCollapsed={isCollapsed}
+            rows={places}
+            counts={placeCounts}
+            selectedId={databaseId ?? (view?.type === 'folder' ? view.folderId : null)}
+            getName={getName}
+            getHref={getPageHref}
+            renderMenu={(place, row) => (
+                <ActionContextMenu items={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
+            )}
+            canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
+            onToggle={toggle}
+        />
+    )
 
     const shownPins = pins.flatMap((href) => {
         const label = getAddressName(href)

@@ -284,6 +284,21 @@ Sharpening 을 쓰는 곳은 모두 `VirtualScroll` 의 막대를 쓴다. 규칙
 - [x] 가로 막대가 표의 맨 아랫줄을 가리지 않게 자리 두기
 - [x] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 1.2.0 에서 고쳤고 그 버전으로 올렸다
 
+### 사이드바 접기 (2026-12-31 지시)
+
+접을 때 아이콘은 제자리에 있고 글자만 가려진다. [기록](./bug/2026-12-31-sidebar-icons-jump-on-collapse.md)
+
+- [x] Sharpening 의 `SidebarNavItem` 과 `Sidebar`. 1.2.1 에서 고쳤고 그 버전으로 올렸다
+- [x] 이 레포의 사이드바 줄: gumyo, iidx-rank, mail, memo, rbms, rirekisyo, trip
+
+### 앱 설치 화면 (2026-12-31)
+
+iPhone 과 Mac 의 앱은 스토어에 올리지 않고 메모 설정의 "앱 설치" 에서 받는다. 파일과 주소는 hub 의 `/api/memo/app/builds` 가 준다. 관리자만 된다.
+
+- [x] 지금 버전, 크기, 날짜를 보이고 Mac 은 내려받기, iPhone 은 iPhone 의 Safari 에서만 설치
+- [ ] 진짜 앱을 올린 뒤 iPhone 과 Mac 에서 받아 보기
+- [ ] 결과 사진
+
 ## 7. 나중에 정할 것
 
 - Sharpening 소스를 이 레포로 옮길지 여부
