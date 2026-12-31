@@ -59,6 +59,15 @@
         "allMemos": "All memos",
         "allTags": "All tags",
         "appDescription": "One place for memos, folders and checklists",
+        "appLogin": {
+            "title": "Sign in to the Memo app",
+            "description": "The Memo app uses the account that you are signed in to in this browser.",
+            "hint": "The Memo app opens with this account. To use another one, sign out and sign in again.",
+            "open": "Open the Memo app",
+            "failed": "The code that opens the app did not arrive. Check your connection and try again.",
+            "brokenTitle": "Start again in the app",
+            "brokenDescription": "The address lacks what the app sends along. Choose to sign in once more in the Memo app."
+        },
         "archive": "Archive",
         "archiveEmptyDescription": "Archive memos and folders to clear them from your lists without deleting them.",
         "archiveEmptyTitle": "Nothing in the archive",

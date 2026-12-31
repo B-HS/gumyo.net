@@ -282,6 +282,7 @@ Sharpening 을 쓰는 곳은 모두 `VirtualScroll` 의 막대를 쓴다. 규칙
 - [x] memo
 - [x] 가로 막대가 표의 맨 아랫줄을 가리지 않게 자리 두기
 - [x] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 1.2.0 에서 고쳤고 그 버전으로 올렸다
+- [x] macOS 와 iOS 앱이 여는 로그인 화면(`/login/app`)
 
 ## 7. 나중에 정할 것
 
