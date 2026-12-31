@@ -168,7 +168,7 @@
     },
     "map": {
       "group": "block",
-      "attributes": ["id", "latitude", "longitude", "zoom", "name", "height", "placeId"]
+      "attributes": ["id", "latitude", "longitude", "placeId", "zoom", "name", "height"]
     },
     "unsupported": {
       "group": "block",

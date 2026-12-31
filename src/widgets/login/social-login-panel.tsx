@@ -3,7 +3,7 @@
 import { ArrowLeft, LogOut, RotateCw, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, useTransition, type FC } from 'react'
+import { type FC, type ReactNode, useEffect, useEffectEvent, useRef, useState, useTransition } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
@@ -41,6 +41,10 @@ export type SocialLoginPanelProps = LoginColumnProps & {
     title?: string
     backLabel?: string
     signedInHint?: string
+    /** Starts to sign in with this one as soon as the page opens, for a visitor who has chosen it elsewhere. */
+    initialProvider?: SocialProvider | null
+    /** Takes the place of the back link once the visitor is signed in. */
+    signedInAction?: ReactNode
 }
 
 const EYEBROW = 'AUTH'
@@ -60,10 +64,12 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
     title,
     backLabel,
     signedInHint,
+    initialProvider = null,
+    signedInAction,
     ...columnProps
 }) => {
     const labels = SOCIAL_LOGIN_TEXT[locale]
-    const requestedProviderRef = useRef(failedProvider)
+    const requestedProviderRef = useRef(failedProvider ?? initialProvider)
     const [previousFailure, setPreviousFailure] = useState<AuthFailure | null>(null)
     const [hasSignOutFailed, setHasSignOutFailed] = useState(false)
     const [isRefreshing, startRefresh] = useTransition()
@@ -104,6 +110,12 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
         setHasSignOutFailed(false)
         signOut()
     }
+
+    const startInitialSignIn = useEffectEvent(() => {
+        if (initialProvider && !user) void signIn(initialProvider)
+    })
+
+    useEffect(() => startInitialSignIn(), [])
 
     return (
         <LoginLayout
@@ -152,12 +164,14 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
                         className={ALERT_CLASS}
                     />
                     <div className={LOGIN_ACTION_ROW_CLASS}>
-                        <Button asChild size='lg'>
-                            <Link href={backPath ?? nextPath}>
-                                <ArrowLeft aria-hidden='true' />
-                                {backLabel ?? labels.back}
-                            </Link>
-                        </Button>
+                        {signedInAction ?? (
+                            <Button asChild size='lg'>
+                                <Link href={backPath ?? nextPath}>
+                                    <ArrowLeft aria-hidden='true' />
+                                    {backLabel ?? labels.back}
+                                </Link>
+                            </Button>
+                        )}
                         <BusyButton
                             type='button'
                             variant='outline'

@@ -5,6 +5,7 @@ import type { Editor, JSONContent } from '@tiptap/core'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { SetLocaleContext } from '@shared/i18n/use-set-locale'
 import memoKo from '@shared/memo/messages/ko.json'
+import articlePickerKo from '@shared/messages/article-picker/ko.json'
 import { createMemoFolder, createMemoPage } from '@tests/support/create-memo-page'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
@@ -18,7 +19,7 @@ mock.module('@entities/auth/auth-client', () => ({
     authClient: { signOut: mock(), getSession: async () => ({ data: { user: USER, permissions: {} }, error: null }) },
 }))
 mockMemoNavigation()
-mockNextIntl(memoKo)
+mockNextIntl({ ...memoKo, ...articlePickerKo })
 
 const { MemoApp } = await import('@widgets/memo/memo-app/memo-app.client')
 
@@ -124,6 +125,32 @@ test('없는 이름은 새 메모로 만들어 부른다', async () => {
     )
     await waitFor(() => expect(hub.getPage(id)).toMatchObject({ title: '장보기', parentId: 'work' }), PATIENCE)
     expect(editor.getText()).not.toContain('[[')
+})
+
+test('빗금 메뉴로 내 trend 북마크를 카드로 넣는다', async () => {
+    const hub = await start('/app/p/plan', { plan: PLAN }, ({ pathname }) => {
+        if (pathname === '/api/trender/bookmarks')
+            return Response.json({
+                success: true,
+                data: { articles: [{ id: 7, title: '새 기사', sourceValue: 'https://news.hada.io/rss/news', publishedAt: null }], nextCursor: null },
+            })
+        if (pathname !== '/api/trender/articles/7') return null
+        return Response.json({
+            success: true,
+            data: { title: '새 기사', url: 'https://news.hada.io/topic?id=7', content: '<p>첫 문장이다.</p>' },
+        })
+    })
+    const editor = await findEditor()
+    await act(async () => editor.commands.focus('end'))
+    await write(editor, ' /내북')
+    await press(await screen.findByRole('option', { name: '내 북마크에서 인용하기' }))
+    await press(await screen.findByRole('button', { name: /새 기사/ }))
+    await waitFor(() => expect(screen.queryAllByRole('dialog')).toHaveLength(0))
+
+    const card = await within(body()).findByRole('link', { name: /새 기사/ })
+    expect([card.getAttribute('href'), card.textContent]).toEqual(['https://news.hada.io/topic?id=7', '새 기사첫 문장이다.news.hada.io/topic'])
+    expect(readText(editor)).not.toContain('/내북')
+    await waitFor(() => expect(JSON.stringify(hub.getBody('plan').content)).toContain('"description":"첫 문장이다."'), PATIENCE)
 })
 
 test('@ 로 날짜와 메모를 부른다', async () => {

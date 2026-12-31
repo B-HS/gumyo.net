@@ -59,6 +59,15 @@
         "allMemos": "すべてのメモ",
         "allTags": "すべてのタグ",
         "appDescription": "メモ、フォルダー、チェックリストを一か所にまとめるメモ帳",
+        "appLogin": {
+            "title": "メモアプリにログイン",
+            "description": "このブラウザで使っているアカウントでメモアプリに入ります。",
+            "hint": "メモアプリをこのアカウントで開きます。別のアカウントを使うには、ログアウトしてもう一度ログインしてください。",
+            "open": "メモアプリを開く",
+            "failed": "アプリを開くコードを受け取れませんでした。接続を確認して、もう一度お試しください。",
+            "brokenTitle": "アプリからやり直してください",
+            "brokenDescription": "アプリが送る値がアドレスにありません。メモアプリでもう一度ログインを選んでください。"
+        },
         "archive": "アーカイブ",
         "archiveEmptyDescription": "削除せずに一覧から片付けたいメモやフォルダをアーカイブできます。",
         "archiveEmptyTitle": "アーカイブはありません",
@@ -156,6 +165,7 @@
         "blockMoveUp": "上へ移動",
         "blockName": {
             "blockquote": "引用",
+            "articleQuote": "ブックマークから引用",
             "bookmark": "ブックマーク",
             "bulletList": "リスト",
             "codeBlock": "コード",

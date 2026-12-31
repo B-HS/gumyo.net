@@ -9,7 +9,7 @@ import { ArticleDocument } from '@features/trender/article-document/article-docu
 import { ContentView } from '@features/trender/content-view/content-view'
 import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 import { VENDOR_LABEL } from '@shared/trender/constants/vendor'
-import { getHostname } from '@shared/trender/lib/source-label'
+import { getHostname } from '@shared/lib/source-label'
 import { BarButton } from '@shared/ui/bar-button'
 import { PageBar } from '@shared/ui/page-bar'
 import { PageBarBack } from '@shared/ui/page-bar-back'

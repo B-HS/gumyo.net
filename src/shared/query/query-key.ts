@@ -53,6 +53,7 @@ export const QUERY_KEY = {
         QUOTA: (userId: string) => [...createDriveKey(userId), 'quota'] as const,
         KIND_USAGE: (userId: string) => [...createDriveKey(userId), 'kind-usage'] as const,
     },
+    HUB_ARTICLE: { BOOKMARKS: ['viewer', 'articles', 'bookmarks'] },
     HUB_MEMO: {
         /** What pages are connected to, and which pages something is connected to. */
         CONNECTIONS: HUB_MEMO_CONNECTION_KEY,

@@ -227,7 +227,7 @@ describe('본문의 첨부', () => {
             editor.commands.focus('end')
             editor.view.dispatch(editor.state.tr.insertText('/북마크'))
         })
-        await press(await screen.findByRole('option', { name: /북마크/ }))
+        await press(await screen.findByRole('option', { name: '북마크' }))
         const dialog = await screen.findByRole('dialog')
         const field = within(dialog).getByRole('textbox')
         await act(async () => fireEvent.change(field, { target: { value: 'javascript:alert(1)' } }))

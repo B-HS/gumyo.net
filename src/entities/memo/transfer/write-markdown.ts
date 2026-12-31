@@ -1,5 +1,6 @@
 import { readAiBlock } from '@entities/memo/body/ai-block'
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { CARD_LINK_TITLE } from '@shared/constants/card-link-title'
 import { createPlaceHref } from '@shared/memo/constants/map'
 import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
@@ -67,6 +68,8 @@ export const escapeMarkdown = (text: string) => {
 /** An address with spaces or brackets needs brackets of its own. */
 export const writeAddress = (address: string) =>
     /[\s()<>]/.test(address) ? `<${address.replaceAll('<', '%3C').replaceAll('>', '%3E').replaceAll('\n', '')}>` : address
+
+const joinWords = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
 
 const quoteAttribute = (text: string) =>
     text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\n', ' ')
@@ -183,8 +186,17 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
         if (address === '') return ''
         const isPicture = node.type === 'image' || node.type === 'drawing'
         const name = ['caption', 'name', 'title'].map((attribute) => readTextAttribute(node, attribute)).find(Boolean) ?? ''
-        const label = name.split(/\s+/).filter(Boolean).join(' ') || (isPicture ? '' : address)
+        const label = joinWords(name) || (isPicture ? '' : address)
         return `${isPicture ? '!' : ''}[${escapeMarkdown(label)}](${writeAddress(address)})`
+    }
+
+    /** A page of the web with what it says about itself. */
+    const writeCard = (node: BodyNode) => {
+        const url = readTextAttribute(node, 'url')
+        if (url === '') return ''
+        const [title, description] = ['title', 'description'].map((name) => joinWords(readTextAttribute(node, name)))
+        const link = `[${escapeMarkdown(title || url)}](${writeAddress(url)} "${CARD_LINK_TITLE}")`
+        return putBefore(description ? `${link}\n\n${escapeMarkdown(description)}` : link, '> ', '> ')
     }
 
     const writeMap = (node: BodyNode) => {
@@ -262,9 +274,10 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
             case 'audio':
             case 'file':
             case 'drawing':
-            case 'bookmark':
             case 'embed':
                 return writeMedia(node)
+            case 'bookmark':
+                return writeCard(node)
             case 'map':
                 return writeMap(node)
             case 'syncedBlock':

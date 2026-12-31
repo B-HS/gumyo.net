@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { looksLikeHtml } from '@shared/trender/lib/looks-like-html'
+import { looksLikeHtml } from '@shared/lib/looks-like-html'
 
 const LONG_INPUT_LENGTH = 1024 * 1024
 const LONG_INPUT_LIMIT_MS = 2000
