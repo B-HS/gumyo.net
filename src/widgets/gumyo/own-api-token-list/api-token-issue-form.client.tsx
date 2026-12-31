@@ -45,6 +45,9 @@ const ISSUE_ERROR_MESSAGE = { CREDENTIAL_LIMIT_EXCEEDED: '토큰은 20개까지 
 const PERMISSION_NOTES = [
     { permission: 'own:mail:send', text: '메일 보내기: 내 계정으로 메일이 실제로 나갑니다.' },
     { permission: 'own:drive:write', text: '파일 쓰기: 파일을 누구나 볼 수 있게 바꾸는 것도 됩니다.' },
+    { permission: 'own:memo:share', text: '메모 공유: 메모를 누구나 볼 수 있게 여는 것도 됩니다.' },
+    { permission: 'all:memo:index', text: '메모 색인: 뜻으로 찾기를 켠 모든 사람의 메모 글을 받습니다.' },
+    { permission: 'all:memo:release', text: '메모 앱 올리기: 사람들이 내려받는 앱을 바꿉니다.' },
     { permission: 'own:ai:write', text: 'AI 쓰기: 연결한 AI 를 불러 사용량이 늘어납니다.' },
     { permission: 'all:site:delete', text: '블로그 링크 삭제: 저장할 때 있던 링크를 뺄 수 있습니다.' },
 ] as const

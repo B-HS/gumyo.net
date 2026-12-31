@@ -140,7 +140,7 @@
 - **hub 가 답하지 않을 때**: 관리 화면은 `readHubSession` 을 쓴다. 세션을 읽지 못한 것을 비로그인으로 다루지 않고 오류와 다시 시도를 보인다.
 - **요청 한도**: 화면을 한 번 열 때마다 서버가 세션을 읽는다. 앱이 방문자의 주소를 hub 에 넘기지 않으면 모든 사람이 한도 하나를 나눠 쓰고, 넘치면 화면이 오류로 바뀐다. 화면을 자동으로 여러 개 여는 시험은 간격을 둔다.
 - **비밀 값**: 발급한 키와 입력한 비밀번호는 창이 닫히면 사라져야 한다. `useSecretMutation` 을 쓴다. 보통의 변경은 결과를 캐시에 남긴다.
-- **API 토큰의 권한**: 고를 수 있는 권한과 주소는 hub 의 `GET /api/auth/token/permissions` 가 역할에 맞춰 준다. 화면에 목록을 두지 않는다. 우리말 이름만 `src/features/gumyo/api-permission/api-permission-label.ts` 에 있고, 없는 이름은 hub 가 준 대로 보인다. hub 에 자원이나 동작을 더하면 이 파일에도 더한다. 새 동작은 `api-permission-picker.tsx` 의 `ACTIONS` 에도 더해야 칸이 나온다. 규칙은 b-hub 의 `docs/memory/api-tokens.md` 에 있다.
+- **API 토큰의 권한**: 고를 수 있는 권한과 주소는 hub 의 `GET /api/auth/token/permissions` 가 역할에 맞춰 준다. 화면에 목록을 두지 않는다. 우리말 이름만 `src/features/gumyo/api-permission/api-permission-label.ts` 에 있고, 없는 이름은 hub 가 준 대로 보인다. hub 에 자원이나 동작을 더하면 이 파일에도 더한다. 표의 칸은 `api-permission-picker.tsx` 의 `ACTIONS`(읽기, 쓰기, 보내기, 삭제)이고, 그 밖의 동작은 표 아래에 한 줄씩 저절로 나온다. 2026-12-31 까지는 칸이 없는 동작이 나오지 않아 메모의 `share`, `index`, `release` 를 고를 수 없었다. 규칙은 b-hub 의 `docs/memory/api-tokens.md` 에 있다.
 - **댓글 숨김**: 관리자의 숨김(`isModerated`)과 작성자의 비밀(`isSecret`)은 다른 값이다. 숨김을 풀어도 비밀은 남는다.
 - **차단**: hub 는 기간이 지난 차단도 `banned: true` 로 준다. `banExpires` 를 함께 봐야 한다.
 - **요청 기록의 사용자와 IP**: `user:get` 이 있는 사람에게만 보인다. 열과 빠른 보기를 고칠 때 둘 다 확인한다.
