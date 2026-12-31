@@ -130,7 +130,6 @@ describe('지도', () => {
     })
 
     test('이름을 찾아 고르면 자리와 주소가 채워진다', async () => {
-        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'https://places.example/search'
         const hub = await start('table')
         const hubFetch = globalThis.fetch
         const asked: URL[] = []
@@ -139,7 +138,7 @@ describe('지도', () => {
         globalThis.fetch = Object.assign(
             async (input: RequestInfo | URL, init?: RequestInit) => {
                 const url = new URL(input instanceof Request ? input.url : input, window.location.href)
-                if (url.hostname !== 'places.example') return hubFetch(input, init)
+                if (url.hostname !== 'nominatim.openstreetmap.org') return hubFetch(input, init)
                 asked.push(url)
                 return Response.json(url.searchParams.get('q') === '서울역' ? found : [])
             },
@@ -166,7 +165,8 @@ describe('지도', () => {
         )
     })
 
-    test('표에서 주소를 붙여 넣어 장소를 적는다', async () => {
+    test('찾기를 꺼도 표에서 주소를 붙여 넣어 장소를 적는다', async () => {
+        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'off'
         const hub = await start('table')
         const row = await screen.findByRole('row', { name: /정하지 않은 곳/ }, PATIENCE)
         const cell = row.querySelector<HTMLElement>('[data-property-id=where]')!
