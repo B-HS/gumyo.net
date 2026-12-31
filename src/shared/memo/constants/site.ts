@@ -21,6 +21,10 @@ export const INBOX_PATH = '/app/inbox'
 export const HOME_PATH = '/app/home'
 export const LIBRARY_PATH = '/app/library'
 export const LOGIN_PATH = '/login'
+/** Where the apps for macOS and iOS sign in. */
+export const APP_LOGIN_PATH = '/login/app'
+/** Opens those apps with the code that they turn into a session. */
+export const APP_LOGIN_CALLBACK = 'gumyomemo://login'
 export const LOCALE_COOKIE_NAME = 'memo-locale'
 export const SIDEBAR_COOKIE_NAME = 'memo-sidebar'
 export const LOGIN_PROVIDERS = ['github', 'google'] as const satisfies readonly SocialProvider[]

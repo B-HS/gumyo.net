@@ -59,6 +59,15 @@
         "allMemos": "모든 메모",
         "allTags": "모든 태그",
         "appDescription": "메모, 폴더, 체크리스트를 한 곳에 두는 메모장",
+        "appLogin": {
+            "title": "메모 앱에 로그인",
+            "description": "이 브라우저에서 쓰는 계정으로 메모 앱에 들어갑니다.",
+            "hint": "메모 앱을 이 계정으로 엽니다. 다른 계정을 쓰려면 로그아웃하고 다시 로그인하세요.",
+            "open": "메모 앱 열기",
+            "failed": "앱을 열 코드를 받지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+            "brokenTitle": "앱에서 다시 시작하세요",
+            "brokenDescription": "앱이 보낸 값이 주소에 없습니다. 메모 앱에서 로그인을 다시 누르세요."
+        },
         "archive": "보관",
         "archiveEmptyDescription": "지우지 않고 목록에서만 치울 메모와 폴더를 보관하세요.",
         "archiveEmptyTitle": "보관한 것이 없습니다",

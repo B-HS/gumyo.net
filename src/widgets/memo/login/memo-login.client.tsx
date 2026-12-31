@@ -5,12 +5,14 @@ import { type FC, useEffect } from 'react'
 import { INVITE_PATH, LOGIN_PROVIDERS } from '@shared/memo/constants/site'
 import { keepInviteToken } from '@shared/memo/lib/invite-address'
 import { SocialLoginPanel, type SocialLoginPanelProps } from '@widgets/login/social-login-panel'
+import { useLoginFeatures } from '@widgets/memo/login/use-login-features'
 
 type MemoLoginProps = Pick<SocialLoginPanelProps, 'user' | 'nextPath' | 'failedProvider' | 'errorMessage'>
 
 export const MemoLogin: FC<MemoLoginProps> = ({ errorMessage, failedProvider, ...props }) => {
     const t = useTranslations('memo')
     const locale = useLocale()
+    const features = useLoginFeatures()
     const isInvited = props.nextPath === INVITE_PATH
 
     useEffect(() => {
@@ -27,13 +29,7 @@ export const MemoLogin: FC<MemoLoginProps> = ({ errorMessage, failedProvider, ..
             failedProvider={errorMessage === null ? null : failedProvider}
             title={t('loginTitle')}
             description={t('loginDescription')}
-            featureTitle={t('features')}
-            features={[
-                { title: t('featureFolderTitle'), description: t('featureFolderDescription') },
-                { title: t('featureOfflineTitle'), description: t('featureOfflineDescription') },
-                { title: t('featureDeviceTitle'), description: t('featureDeviceDescription') },
-                { title: t('featureTrashTitle'), description: t('featureTrashDescription') },
-            ]}
+            {...features}
         />
     )
 }
