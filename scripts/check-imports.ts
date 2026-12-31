@@ -41,6 +41,7 @@ const SHARED_DATA_FOLDERS: Partial<Record<SiteId, string>> = {
     resume: 'src/entities/web-resume',
     rirekisyo: 'src/entities/japanese-resume',
     storage: 'src/entities/drive',
+    trender: 'src/entities/hub-article',
 }
 
 const RENAMED_PATHS = {

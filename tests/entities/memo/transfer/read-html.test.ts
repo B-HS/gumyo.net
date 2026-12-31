@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { readMarkdownNodes } from '@entities/memo/transfer/markdown-nodes'
 import { parseHtml, readHtml } from '@entities/memo/transfer/read-html'
 import { writeMarkdown } from '@entities/memo/transfer/write-markdown'
 
@@ -51,4 +52,35 @@ describe('HTML 을 마크다운으로', () => {
             '> 🧳 짐을 챙긴다\n\n- [x] 끝낸 일\n- [ ] 할 일\n\n<columns>\n\n<column>\n\n왼쪽\n\n</column>\n\n<column>\n\n오른쪽\n\n</column>\n\n</columns>\n\n$$\na^2\n$$\n',
         )
     })
+})
+
+describe('카드를 적은 인용', () => {
+    const read = (markdown: string) => readMarkdownNodes(markdown, (address) => (address.startsWith('lost') ? null : address))
+    const card = (rest = '') => `> [기사](https://example.com/a "bookmark")${rest}`
+
+    test('제목과 설명이 있는 북마크로 읽는다', () => {
+        expect(read(card('\n>\n> 요약 https://example.com/b 까지'))).toEqual([
+            { type: 'bookmark', attrs: { url: 'https://example.com/a', title: '기사', description: '요약 https://example.com/b 까지' } },
+        ])
+        expect(read('> [https://example.com/a](https://example.com/a "bookmark")')).toEqual([
+            { type: 'bookmark', attrs: { url: 'https://example.com/a', title: null } },
+        ])
+    })
+
+    test('적은 것을 다시 읽으면 같다', () => {
+        const markdown = '> [기사 \\[1\\]](<https://example.com/a(b)> "bookmark")\n>\n> 요약 \\#여행 1~2\n'
+        expect(writeMarkdown(read(markdown))).toBe(markdown)
+    })
+
+    test('다른 글이 더 있으면 인용 안의 북마크가 된다', () => {
+        const [quote] = read(card('\n>\n> 하나\n>\n> 둘'))
+        expect([quote?.type, quote?.content?.map(({ type }) => type)]).toEqual(['blockquote', ['bookmark', 'paragraph', 'paragraph']])
+    })
+
+    test.each(['> [기사](https://example.com/a)', card(' 뒤'), '> [기사](lost.html "bookmark")', '[기사](https://example.com/a "bookmark")'])(
+        '카드가 아닌 것은 그대로 둔다: %s',
+        (markdown) => {
+            expect(JSON.stringify(read(markdown))).not.toContain('"type":"bookmark"')
+        },
+    )
 })

@@ -3,6 +3,7 @@ import { toString } from 'hast-util-to-string'
 import rehypeParse from 'rehype-parse'
 import { unified } from 'unified'
 import { type BodyMark, type BodyNode, createText, MARK_ORDER, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { readCardQuote } from '@shared/lib/read-card-quote'
 import { readText } from '@shared/memo/lib/read-text'
 
 type HtmlOptions = {
@@ -213,6 +214,18 @@ export const readHtml = (root: Root | Element, { resolve, getMedia = () => null 
         return [{ type: 'callout', attrs: { icon: { value: icon === null ? '💡' : toString(icon).trim() || '💡' } }, content }]
     }
 
+    /** A quote of a page of the web is the card of that page. With more than one line about it, it stays a quote around the card. */
+    const readQuote = (quote: Element): BodyNode => {
+        const card = readCardQuote(quote)
+        const url = card === null ? null : resolve(card.url)
+        if (card === null || url === null) return { type: 'blockquote', content: readBlocks(quote.children) }
+        const [line, ...others] = card.rest
+        const bookmark = { type: 'bookmark', attrs: { url, title: card.title === card.url ? null : card.title } }
+        if (line === undefined) return bookmark
+        if (others.length === 0 && line.tagName === 'p') return { ...bookmark, attrs: { ...bookmark.attrs, description: readHtmlText(line) } }
+        return { type: 'blockquote', content: [bookmark, ...readBlocks(card.rest)] }
+    }
+
     const readFigure = (figure: Element): readonly BodyNode[] => {
         if (hasClass(figure, 'callout')) return readCallout(figure)
         const latex = readLatex(figure)
@@ -257,7 +270,7 @@ export const readHtml = (root: Root | Element, { resolve, getMedia = () => null 
             case 'table':
                 return readTable(element)
             case 'blockquote':
-                return [{ type: 'blockquote', content: readBlocks(children) }]
+                return [readQuote(element)]
             case 'details':
                 return readDetails(element)
             case 'figure':

@@ -111,6 +111,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 履歴書와 職務経歴書, 이력서 기록의 공통 규격 | `src/entities/japanese-resume` | `rirekisyo`, `resume` |
 | hub AI | `src/entities/ai` | `calendar/ai` |
 | 블로그 글 | `src/entities/post` | `article` |
+| trend 의 기사와 북마크를 다른 사이트에서 읽기 | `src/entities/hub-article` | `trender`, `article` |
 | 블로그 댓글 | `src/entities/post-comment` | `comment` |
 | 카테고리 | `src/entities/category` | 없음 |
 | 태그 | `src/entities/tag` | 없음 |
@@ -148,6 +149,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/app-shell/sidebar-cell-class.constant.ts` | 사이드바 바닥 칸의 클래스 |
 | `src/features/auth/login-action-row-class.constant.ts` | 로그인 버튼 줄의 배치 클래스 |
 | `src/features/auth/viewer-change-reload.tsx` | `use-reload-on-viewer-change.ts` 를 서버가 그린 화면에 붙이는 조각 |
+| `src/features/article-picker/article-picker-dialog.client.tsx` | trend 북마크를 골라 제목, 요약, 주소를 받는 창 |
+| `src/features/bookmark-card/bookmark-card.tsx` | 제목, 설명, 출처가 있는 링크 카드 |
 | `src/features/caldav-profile-dialog/create-caldav-profile.ts` | CalDAV 프로필 파일의 내용 |
 | `src/features/comment/comment-layout.constant.ts` | 댓글 폼 자리의 높이와 답글 들여쓰기 |
 | `src/features/folder-picker/create-folder-picker-items.ts` | 폴더 목록을 고르기 창의 행으로 바꾸기 |
@@ -188,6 +191,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/blog-message/blog-message{,.schema,.action,.client,.constant}.ts` | 블로그 로그 |
 | `src/entities/category/category{,.schema,.action}.ts` | 글 카테고리 |
 | `src/entities/drive/drive.*.ts` | 파일 보관함의 파일과 폴더 |
+| `src/entities/hub-article/hub-article.{schema,api,query}.ts` | trend 의 북마크 목록과 기사 하나 |
+| `src/entities/hub-article/summarize-article.ts` | 기사 본문의 앞부분을 요약으로 줄이기 |
 | `src/entities/hub-calendar/hub-calendar.{api,query,type,validate}.ts` | 일정, 그룹, 구독 |
 | `src/entities/hub-calendar/recurrence-text.ts` | 반복 규칙을 한국어 문장으로 바꾸기 |
 | `src/entities/hub-calendar/get-event-color.ts` | 일정의 색. 일정에 없으면 그룹의 색 |
@@ -229,6 +234,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/constants/ai-connection-url.ts` | 콘솔에서 AI 연결을 관리하는 주소. 메일과 메모가 여기로 보낸다 |
 | `src/shared/constants/ai-provider.ts` | AI 회사 이름. 모든 사이트가 같은 이름을 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
+| `src/shared/constants/card-link-title.ts` | Markdown 의 인용을 카드로 읽게 하는 링크 제목 |
 | `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
@@ -304,6 +310,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 |
 | `src/shared/lib/list-empty-cells.ts` | 격자의 마지막 줄에 남는 빈칸 |
+| `src/shared/lib/looks-like-html.ts` | trend 본문이 HTML 인지 마크다운인지 |
 | `src/shared/lib/math.ts` | clamp 와 toPercent |
 | `src/shared/lib/nav-active.ts` | 현재 메뉴 판정 |
 | `src/shared/lib/og/create-og-image-response.ts` | OG 이미지 응답 |
@@ -315,6 +322,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/parse-stored-json.ts` | 저장된 JSON 검사 |
 | `src/shared/lib/profile-pathname.ts` | 프로필 주소 |
 | `src/shared/lib/read-as-data-url.ts` | 파일을 data URL 로 읽기 |
+| `src/shared/lib/read-card-quote.ts` | 카드로 쓴 인용에서 주소, 제목, 나머지 읽기 |
 | `src/shared/lib/rich-text/*.ts` | Tiptap 문서 규칙과 추출 |
 | `src/shared/lib/search-params.ts` | 주소 쿼리 읽기와 바꾸기 |
 | `src/shared/lib/seo/create-llms-txt-response.ts` | llms.txt 응답 |
@@ -327,6 +335,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/seo/root-viewport.constant.ts` | 휴대폰 주소창의 색. 늘 어둡게 시작하는 iidx-rank 와 rbms 는 `DARK_ROOT_VIEWPORT` 를 쓴다 |
 | `src/shared/lib/seo/serialize-json-ld.ts` | JSON-LD 직렬화 |
 | `src/shared/lib/sidebar-state-cookie.ts` | 사이드바 상태 쿠키 |
+| `src/shared/lib/source-label.ts` | trend 소스의 이름과 배지 |
+| `src/shared/lib/unwrap-escaped-html.ts` | 두 번 이스케이프된 HTML 풀기 |
 | `src/shared/lib/to-hex.ts` | 바이트를 16진수로 적기 |
 | `src/shared/lib/truncate-text.ts` | 글자 수로 자르기 |
 | `src/shared/lib/write-browser-cookie.ts` | 브라우저 쿠키 쓰기 |

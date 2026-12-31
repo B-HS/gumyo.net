@@ -1,0 +1,17 @@
+{
+    "articlePicker": {
+        "title": "Quote from my bookmarks",
+        "description": "Adds an article that you bookmarked in trend as a card.",
+        "search": "Find a bookmark",
+        "empty": "No bookmarked articles yet. Bookmark one in trend first.",
+        "none": "No bookmark matches.",
+        "failed": "The article could not be loaded. Check your connection and try again.",
+        "loadFailed": "The bookmarks could not be loaded",
+        "moreFailed": "More bookmarks could not be loaded",
+        "loadHint": "Check your connection and try again.",
+        "retry": "Try again",
+        "more": "Show more",
+        "loading": "Loading",
+        "end": "No more bookmarks"
+    }
+}

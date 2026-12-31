@@ -156,6 +156,7 @@
         "blockMoveUp": "上へ移動",
         "blockName": {
             "blockquote": "引用",
+            "articleQuote": "ブックマークから引用",
             "bookmark": "ブックマーク",
             "bulletList": "リスト",
             "codeBlock": "コード",

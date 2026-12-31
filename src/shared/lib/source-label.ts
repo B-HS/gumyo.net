@@ -1,5 +1,3 @@
-import { VENDOR_LABEL, type Vendor } from '@shared/trender/constants/vendor'
-
 const WWW_PREFIX = /^www\./
 
 const TOPIC_PLATFORMS = [
@@ -79,10 +77,4 @@ export const sourceBadges = (sourceValue: string) => {
     const platform = findTopicPlatform(sourceValue)
     const topic = platform && sourceValue.startsWith(platform.prefix) ? sourceValue.split(':').at(-1) : undefined
     return topic ? [sourceLabel(sourceValue), topic.toUpperCase()] : [sourceLabel(sourceValue)]
-}
-
-/** Lists the company first and the publisher next. A publisher named like the company is listed once. */
-export const getSourceNames = ({ vendor, sourceValue }: { vendor: Vendor | null; sourceValue: string }) => {
-    const publisher = sourceBadges(sourceValue).join(' ')
-    return vendor === null ? [publisher] : [...new Set([VENDOR_LABEL[vendor], publisher])]
 }
