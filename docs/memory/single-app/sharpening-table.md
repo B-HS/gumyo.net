@@ -30,6 +30,8 @@
 | `src/shared/ui/page-scroll-tools.tsx` | `VirtualScroll`, `GoToTop` | `VirtualScroll` `mode='window'`, `GoToTop` | 창 모드의 `VirtualScroll` 은 `className` 을 쓰지 않아 인쇄에서 숨기려면 감싸야 한다 |
 | `src/shared/ui/scrollbar.client.tsx` | `VirtualScroll` | `VirtualScroll` | `VirtualScroll` 은 터치로 막대를 끌면 끊기고, 끄는 동안 목록이 늘면 튀고, 막대의 빈 자리가 그 아래의 버튼을 가린다 |
 | `src/shared/ui/scroll-frame.client.tsx` | `VirtualScroll` | `VirtualScroll`(`Scrollbar`) | `VirtualScroll` 은 스크롤되는 요소의 `ref`, 이벤트, `role` 을 받지 않는다 |
+| `src/shared/ui/typing-menu.tsx` | `Combobox`, `DropdownMenu` | `Popover`, `ScrollFrame`, `SuggestionList` | 초점이 글에 남은 채 커서 자리에서 고른다. 메모와 블로그의 편집기가 키를 넘긴다 |
+| `src/shared/ui/suggestion-list.tsx` | `Combobox` 의 목록 | 없음 | 초점을 받지 않는 목록이 필요하다 |
 | `src/shared/ui/editor-toolbar.tsx` | `Editor` 의 도구 줄 | radix-ui `Toolbar` | 화살표 키로 옮기는 도구 줄이 없다. `Editor` 의 도구 줄은 따로 내보내지 않는다 |
 | `src/shared/ui/editor-toolbar-button.tsx` | 없음 | radix-ui `Toolbar.Button`, `BarIconButton` | 위와 같다 |
 | `src/shared/providers/site-providers.client.tsx` | `Toaster`, `TooltipProvider`, `LocaleProvider` | 셋 모두 | 묶기만 한다. `toastOptions` 를 넘기면 Sharpening 의 모양이 사라져 넘기지 않는다 |
@@ -242,6 +244,7 @@
 | `src/features/markdown/markdown-heading.tsx` | `Markdown` 의 제목 | 없음 | 제목만 따로 내보내지 않는다. 크기는 `prose.css` 가 정한다 |
 | `src/features/markdown/markdown-link.tsx` | `Markdown` 의 링크 | 없음 | `next/link`, 제목 링크, 각주에서 돌아가는 링크가 필요하다 |
 | `src/features/markdown/markdown-list-item.tsx` | `Markdown` 의 목록 | 없음 | 문단이나 목록이 든 항목과 체크 항목을 함께 그려야 한다 |
+| `src/features/markdown/markdown-quote.tsx` | `Markdown` 의 인용 | 없음 | 카드로 쓴 인용을 `BookmarkCard` 로 바꾼다. 다른 인용은 `prose.css` 가 정한 모양이다 |
 | `src/features/markdown/markdown-task-checkbox.tsx` | `Checkbox` | 없음 | `Checkbox` 는 누르는 컨트롤이다. 여기서는 상태만 보인다 |
 | `src/features/markdown/markdown-image-element.tsx` | `MediaImage` | `MarkdownImage` | 본문의 `img` 가 가진 크기와 클래스를 읽어 그림 조각에 넘긴다 |
 | `src/features/markdown/markdown-image.client.tsx` | `MediaImage` | 없음 | `MediaImage` 는 불러오기 전에 그림을 숨기고 설명과 맞춘 폭이 없다. `MediaImage` 와 `Skeleton` 은 `div` 라 문단 안에 넣지 못한다. 같은 모양의 `span` 을 쓴다 |

@@ -8,12 +8,12 @@ import { Popover, PopoverContent } from '@sharpening/core/components/popover'
 import { Textarea } from '@sharpening/core/components/textarea'
 import { joinCommentFiles, splitCommentFiles } from '@entities/memo/comment/comment-files'
 import { decodeMentions, encodeMentions, EVERYBODY, findMentioned, type Mentioned, readMentionQuery } from '@entities/memo/comment/mention-text'
-import { ChoiceList } from '@features/memo/body-editor/choice-list'
 import { useCommentFiles } from '@features/memo/comment/use-comment-files'
 import { COMMENT_MAX_LENGTH } from '@shared/memo/constants/site'
 import { BusyButton } from '@shared/ui/busy-button'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 import { PopoverAnchor } from '@shared/ui/popover-anchor'
+import { SuggestionList } from '@shared/ui/suggestion-list'
 
 type CommentBoxProps = {
     label: string
@@ -160,7 +160,7 @@ export const CommentBox: FC<CommentBoxProps> = ({
                     onCloseAutoFocus={(event) => event.preventDefault()}
                     onInteractOutside={(event) => event.target === fieldRef.current && event.preventDefault()}
                     className='w-56 p-1'>
-                    <ChoiceList
+                    <SuggestionList
                         id={`${id}-people`}
                         label={t('comment.people')}
                         items={items}

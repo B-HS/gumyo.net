@@ -7,10 +7,11 @@ import type { FC, RefObject } from 'react'
 import { createEmbedSource } from '@entities/memo/body/embed-source'
 import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import { readBookmark } from '@features/memo/attachment/read-bookmark'
-import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { CursorMenu, type CursorQuery } from '@features/memo/body-editor/cursor-menu'
 import { forgetAddress, readAddressQuery, readPastedAddress } from '@features/memo/body-editor/pasted-address'
 import { replaceText } from '@features/memo/body-editor/replace-text'
 import { APP_PATH } from '@shared/memo/constants/site'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type AddressMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | null> }
 

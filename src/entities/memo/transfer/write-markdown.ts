@@ -1,6 +1,8 @@
 import { readAiBlock } from '@entities/memo/body/ai-block'
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
-import { CARD_LINK_TITLE } from '@shared/constants/card-link-title'
+import { escapeMarkdown, writeAddress } from '@shared/lib/escape-markdown'
+import { joinWords } from '@shared/lib/join-words'
+import { writeCardQuote } from '@shared/lib/write-card-quote'
 import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 type MarkdownOptions = {
@@ -28,47 +30,10 @@ const MARK_SIGNS = new Map([
     ['underline', ['<u>', '</u>']],
     ['highlight', ['<mark>', '</mark>']],
 ])
-const TAG_NAME = /^(?=.*[\p{L}_])[\p{L}\p{N}_/-]+/u
 
 export const isInlineNode = ({ type }: BodyNode) => INLINE_TYPES.includes(type)
 
 const countLongest = (text: string, sign: string) => Math.max(0, ...Array.from(text.matchAll(new RegExp(`${sign}+`, 'g')), ([run]) => run.length))
-
-const isWordLetter = (letter: string) => /[\p{L}\p{N}]/u.test(letter)
-
-const isSpecial = (letter: string, before: string, after: string, rest: string) => {
-    if ('\\`*[]<$'.includes(letter)) return true
-    const isInWord = isWordLetter(before) && isWordLetter(after)
-    if (letter === '_') return !isInWord
-    if (letter === '~') return !isInWord && !(before === ' ' && after === ' ')
-    return letter === '#' && /\s/.test(before) && TAG_NAME.test(rest)
-}
-
-/** A line that begins like a heading or a list would become one. */
-const escapeBeginning = (text: string) => {
-    const [word = ''] = text.split(' ', 1)
-    if (/^\d+[.)]$/.test(word)) return `${word.slice(0, -1)}\\${text.slice(word.length - 1)}`
-    return /^(?:[-+]|>.*|#+|-{3,})$/.test(word) ? `\\${text}` : text
-}
-
-/** Puts a backslash before letters that would mean something else otherwise. */
-export const escapeMarkdown = (text: string) => {
-    const letters = [...text]
-    return escapeBeginning(
-        letters
-            .map((letter, index) => {
-                const rest = letter === '#' ? letters.slice(index + 1).join('') : ''
-                return isSpecial(letter, letters[index - 1] ?? ' ', letters[index + 1] ?? ' ', rest) ? `\\${letter}` : letter
-            })
-            .join(''),
-    )
-}
-
-/** An address with spaces or brackets needs brackets of its own. */
-export const writeAddress = (address: string) =>
-    /[\s()<>]/.test(address) ? `<${address.replaceAll('<', '%3C').replaceAll('>', '%3E').replaceAll('\n', '')}>` : address
-
-const joinWords = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
 
 const quoteAttribute = (text: string) =>
     text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\n', ' ')
@@ -193,9 +158,7 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
     const writeCard = (node: BodyNode) => {
         const url = readTextAttribute(node, 'url')
         if (url === '') return ''
-        const [title, description] = ['title', 'description'].map((name) => joinWords(readTextAttribute(node, name)))
-        const link = `[${escapeMarkdown(title || url)}](${writeAddress(url)} "${CARD_LINK_TITLE}")`
-        return putBefore(description ? `${link}\n\n${escapeMarkdown(description)}` : link, '> ', '> ')
+        return writeCardQuote({ url, title: readTextAttribute(node, 'title'), description: readTextAttribute(node, 'description') })
     }
 
     const writeMap = (node: BodyNode) => {
