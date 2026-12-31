@@ -1495,7 +1495,6 @@
             "accessGranted": "アクセスのリクエストが承認されました",
             "automation": "オートメーション {name}: {text}",
             "automationFailed": "オートメーションが失敗しました: {name}",
-            "webhook": "届かないためオフになりました。アドレスを確認してください。",
             "other": "新しいお知らせがあります"
         },
         "reminderComplete": "完了",
@@ -1521,7 +1520,6 @@
             "access_request": "権限のリクエスト",
             "assigned": "担当の割り当て",
             "automation": "自動化",
-            "webhook": "Webhookがオフになりました",
             "test": "テスト通知が届きました",
             "other": "新しいお知らせ"
         },

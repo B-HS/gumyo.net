@@ -34,17 +34,14 @@ export const useNotificationText = () => {
                 return data.failure == null
                     ? t('notificationText.automation', { name: data.name ?? '', text })
                     : t('notificationText.automationFailed', { name: data.name ?? '' })
-            case 'webhook':
-                return t('notificationText.webhook')
             default:
                 return t('notificationText.other')
         }
     }
 
     return {
-        /** A webhook is of no memo and goes by its own name. */
-        writeTitle: ({ kind, pageTitle, data }: MemoNotification) => {
-            const title = pageTitle ?? data.title ?? (kind === 'webhook' ? data.name : null) ?? ''
+        writeTitle: ({ pageTitle, data }: MemoNotification) => {
+            const title = pageTitle ?? data.title ?? ''
             return title === '' ? t('nameless') : title
         },
         writeDetail,
