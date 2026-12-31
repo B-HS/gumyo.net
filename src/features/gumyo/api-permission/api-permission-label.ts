@@ -19,12 +19,16 @@ const RESOURCE_LABEL = new Map([
     ['log', '로그'],
     ['metrics', '수집 기록'],
     ['rbms', 'R-BMS'],
+    ['memo', '메모'],
 ])
 const ACTION_LABEL = new Map([
     ['read', '읽기'],
     ['write', '쓰기'],
     ['send', '보내기'],
     ['delete', '삭제'],
+    ['share', '공유'],
+    ['index', '색인'],
+    ['release', '앱 올리기'],
 ])
 const SUMMARY_COUNT = 2
 

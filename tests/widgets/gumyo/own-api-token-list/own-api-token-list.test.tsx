@@ -143,6 +143,20 @@ test('읽기를 한 번에 고르고 빼며, 관리 권한은 받은 사람에�
     expect(dialog.getByRole('checkbox', { name: '[관리] 글 읽기' })).toBeDefined()
 })
 
+test('표에 칸이 없는 동작도 한 줄로 나와 고를 수 있다', async () => {
+    const choices = [createChoice('all', 'memo', 'write', '/api/memo/rag/model'), createChoice('all', 'memo', 'index', '/api/memo/rag/work')]
+    const { calls, dialog } = await openForm((call) =>
+        call.path === CHOICES_PATH ? createDataResponse({ ...CHOICES, permissions: [...CHOICES.permissions, ...choices] }) : respondByDefault(call),
+    )
+    const table = within(dialog.getByRole('table', { name: '관리 기능 권한' }))
+    expect(table.getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['메모', '메모 색인'])
+    await pick('[관리] 메모 색인')
+    expect(dialog.getByText('메모 색인: 뜻으로 찾기를 켠 모든 사람의 메모 글을 받습니다.')).toBeDefined()
+    await press('발급')
+    expect(await dialog.findByText(SECRET)).toBeDefined()
+    expect(listPosts(calls)).toEqual([{ path: TOKEN_PATH, body: { expiresInDays: 90, permissions: ['all:memo:index'] } }])
+})
+
 test('일반 사용자에게는 관리 기능이 나오지 않는다', async () => {
     const { dialog } = await openForm()
     expect(dialog.getAllByRole('table')).toHaveLength(1)
