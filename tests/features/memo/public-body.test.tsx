@@ -53,6 +53,13 @@ describe('배포한 메모의 본문', () => {
         expect(container.textContent).toBe('눌러 보세요')
     })
 
+    test('북마크는 제목, 설명, 주소가 있는 카드로 그린다', () => {
+        show({ type: 'bookmark', attrs: { url: 'https://example.com/hills', title: '한국의 산', description: '이름과 높이' } })
+        const card = screen.getByRole('link')
+        expect([card.getAttribute('href'), card.getAttribute('rel')]).toEqual(['https://example.com/hills', 'noopener noreferrer nofollow'])
+        expect(card.textContent).toBe('한국의 산이름과 높이example.com/hills')
+    })
+
     test('목록, 체크, 접는 글, 표를 그린다', () => {
         const container = show(
             { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: true }, content: [paragraph(write('예약'))] }] },

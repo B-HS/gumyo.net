@@ -6,6 +6,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
 import { GRAPH, MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
 import { createEmbedSource } from '@entities/memo/body/embed-source'
+import { BookmarkCard } from '@features/bookmark-card/bookmark-card'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
 import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
@@ -19,6 +20,7 @@ import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
 import { readNumber, readPlainText, readText } from '@features/memo/public-body/read-attributes'
 import { formatLinkHost } from '@shared/lib/format-link-host'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 import { clamp } from '@shared/lib/math'
 import { createPublicFileUrl, createPublicHref } from '@shared/memo/lib/public-address'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
@@ -334,7 +336,11 @@ const Block: FC<BlockProps> = (props) => {
         case 'embed':
             return <PublicEmbed {...props} />
         case 'bookmark':
-            return url === null || !isBodyLink(url) ? null : <OutsideCard url={url}>{readText(node, 'title')}</OutsideCard>
+            return url === null || !isSafeLinkUrl(url) ? null : (
+                <div className='flex w-full border border-border bg-card'>
+                    <BookmarkCard url={url} title={readText(node, 'title')} description={readText(node, 'description')} />
+                </div>
+            )
         default:
             return null
     }
