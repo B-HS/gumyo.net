@@ -1,8 +1,5 @@
-const PUBLIC_URL = 'https://nominatim.openstreetmap.org/search'
-
-/** Where a browser looks for a place by its name. A value that is no address, such as `off`, turns the search off, because the service may ask for that at any time. */
+/** Where a browser looks for a place by its name. `null` turns the search off, so that it can be stopped without a change of the code. */
 export const getPlaceSearchUrl = () => {
-    const chosen = process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL?.trim() ?? ''
-    const url = chosen === '' ? PUBLIC_URL : chosen
+    const url = process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL?.trim() ?? ''
     return URL.canParse(url) ? url : null
 }
