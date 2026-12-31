@@ -219,3 +219,28 @@ describe('그림', () => {
         expect(container.textContent).toContain('글을 고쳤다')
     })
 })
+
+describe('카드로 쓴 인용', () => {
+    test('제목, 설명, 출처가 있는 카드가 된다', () => {
+        const { container } = renderBody('> [기사 \\[1\\]](https://example.com/news?id=1 "bookmark")\n>\n> 첫 줄\n> 둘째 줄')
+        const card = screen.getByRole('link', { name: /기사 \[1\]/ })
+        expect([card.getAttribute('href'), card.getAttribute('target'), card.textContent]).toEqual([
+            'https://example.com/news?id=1',
+            '_blank',
+            '기사 [1]첫 줄 둘째 줄example.com/news',
+        ])
+        expect(container.querySelector('blockquote')).toBeNull()
+    })
+
+    test('다른 글이 더 있거나 갈 수 없는 주소면 보통 인용이다', () => {
+        const quotes = [
+            '> [기사](https://example.com/a "bookmark")\n>\n> 하나\n>\n> 둘',
+            '> [기사](/a "bookmark")',
+            '> [기사](javascript:alert(1) "bookmark")',
+            '> [기사](https://example.com/a)',
+        ]
+        const { container } = renderBody(quotes.join('\n\n---\n\n'))
+        expect(container.querySelectorAll('blockquote')).toHaveLength(quotes.length)
+        expect(container.querySelectorAll('[data-slot=bookmark-card]')).toHaveLength(0)
+    })
+})
