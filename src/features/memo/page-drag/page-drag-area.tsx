@@ -39,9 +39,9 @@ const preventClick = (event: MouseEvent) => event.preventDefault()
 const holdClicks = () => window.addEventListener('click', preventClick, { capture: true })
 const releaseClicks = () => window.setTimeout(() => window.removeEventListener('click', preventClick, { capture: true }), CLICK_AFTER_DRAG_MS)
 
-/** Keeps the name beside the pointer, however long the row is that it was taken from. */
+/** Keeps the name beside the pointer, however long the row is that it was taken from. It also runs on the server, which knows no `MouseEvent`, so what is dragged is asked first. */
 const followCursor: Modifier = ({ activatorEvent, draggingNodeRect, transform }) =>
-    activatorEvent instanceof MouseEvent && draggingNodeRect !== null
+    draggingNodeRect !== null && activatorEvent instanceof MouseEvent
         ? {
               ...transform,
               x: transform.x + activatorEvent.clientX - draggingNodeRect.left + CURSOR_GAP_PX,
