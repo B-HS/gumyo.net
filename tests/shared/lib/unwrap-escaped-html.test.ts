@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { unwrapEscapedHtml } from '@shared/trender/lib/unwrap-escaped-html'
+import { unwrapEscapedHtml } from '@shared/lib/unwrap-escaped-html'
 
 const HTML = '<p>본문 <strong>굵게</strong> A &amp; B</p>'
 const ESCAPED_HTML = '&lt;p&gt;본문 &lt;strong&gt;굵게&lt;/strong&gt; A &amp;amp; B&lt;/p&gt;'

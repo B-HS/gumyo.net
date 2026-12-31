@@ -1,5 +1,5 @@
 import { decodeHtmlEntities } from '@shared/lib/decode-html-entities'
-import { looksLikeHtml } from '@shared/trender/lib/looks-like-html'
+import { looksLikeHtml } from '@shared/lib/looks-like-html'
 
 const CDATA_START = /^\s*<!\[CDATA\[/
 const CDATA_END = /\]\]>\s*$/

@@ -1,7 +1,7 @@
 import type { FC, ReactNode } from 'react'
 import type { ArticleListItem } from '@entities/trender/article/article.schema'
 import { ReadMark } from '@features/trender/read-mark/read-mark'
-import { getSourceNames } from '@shared/trender/lib/source-label'
+import { getSourceNames } from '@shared/trender/lib/source-names'
 import { LedgerRow, type LedgerRowProps } from '@shared/ui/ledger-row'
 
 type ArticleRowProps = Pick<LedgerRowProps, 'headingTag'> & {

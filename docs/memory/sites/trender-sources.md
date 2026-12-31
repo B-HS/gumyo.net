@@ -75,7 +75,7 @@
 
 1. 피드의 형식, 전문이 있는지, 날짜에 시간대가 있는지, 지난 글을 모두 주는지 확인한다.
 2. hub 의 `provider.rs` 표에 한 줄을 더한다.
-3. hub 의 소스 표에 같은 `provider_key` 를 넣는다. 이름은 `src/shared/trender/lib/source-label.ts` 에 더한다.
+3. hub 의 소스 표에 같은 `provider_key` 를 넣는다. 이름은 `src/shared/lib/source-label.ts` 에 더한다.
 4. hub 의 미리 보기(`dryRun`)로 저장하지 않고 읽어 본다. 방법은 hub 레포의 `docs/memory/trender-operations.md` 5절에 있다.
 
 이미 쓰는 소스의 기사 주소를 다듬지 않는다. 예를 들어 Simon Willison 의 `#` 뒤를 떼려면 저장된 행도 함께 고쳐야 한다. 그러지 않으면 같은 글이 다시 들어온다.

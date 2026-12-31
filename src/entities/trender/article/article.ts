@@ -13,7 +13,7 @@ import type { HubRequest } from '@shared/api/client-fetch'
 import { fetchPublic, fetchPublicOrNull } from '@shared/api/hub-server-fetch'
 import { getQueryClient } from '@shared/query/query-client'
 import type { Lang } from '@shared/trender/constants/article-filter'
-import { sourceLabel } from '@shared/trender/lib/source-label'
+import { sourceLabel } from '@shared/lib/source-label'
 
 const LIST_REVALIDATE_SECONDS = 60
 const DETAIL_REVALIDATE_SECONDS = 600
