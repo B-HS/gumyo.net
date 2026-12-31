@@ -29,6 +29,8 @@ export const MEMO_QUERY_KEY = {
     QUICK_NOTES_ABOUT: (url: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'quick-notes-about', url] as const,
     /** The texts that are on this device. */
     KEPT_BODIES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'kept-bodies'] as const,
+    /** The newest apps for iPhone and Mac. */
+    APP_BUILDS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'app-builds'] as const,
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,

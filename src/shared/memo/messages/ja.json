@@ -3107,6 +3107,7 @@
                 "ai": "AI",
                 "transfer": "読み込みと書き出し",
                 "webhooks": "Webhook",
+                "app": "アプリのインストール",
                 "developer": "開発者",
                 "connect": "ほかのAIからメモを使う"
             },
@@ -3120,6 +3121,7 @@
                 "ai": "答えを書くAIとメモの探し方",
                 "transfer": "Notion、Evernote、Markdownファイル、ZIP",
                 "webhooks": "メモが変わるとほかのサービスに知らせる",
+                "app": "iPhoneとMacのアプリ",
                 "developer": "APIでプログラムを作るとき",
                 "connect": "Claude CodeやCodexなどのアプリとつなぐ"
             },
@@ -3192,6 +3194,16 @@
             "label": "アプリのツール",
             "inbox": "通知",
             "inboxUnread": "通知、未読{count}件"
+        },
+        "appInstall": {
+            "description": "ストアにないアプリなので、ここから受け取ります。iPhoneは開発者アカウントに登録した端末にだけ入ります。",
+            "none": "まだアプリがありません",
+            "install": "インストール",
+            "download": "ダウンロード",
+            "onPhone": "iPhoneのSafariでこの画面を開くとインストールできます",
+            "forbidden": "アプリをインストールできるのは管理者だけです。",
+            "loadFailed": "アプリを読み込めませんでした",
+            "failed": "アプリを受け取れませんでした。もう一度お試しください。"
         }
     }
 }

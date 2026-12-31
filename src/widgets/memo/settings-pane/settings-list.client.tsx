@@ -11,6 +11,7 @@ import {
     PencilLine,
     Plug,
     Settings2,
+    Smartphone,
     Sparkles,
     Webhook,
 } from 'lucide-react'
@@ -40,6 +41,7 @@ const ICON: Readonly<Record<SettingsSection, LucideIcon>> = {
     connect: Plug,
     transfer: ArrowLeftRight,
     webhooks: Webhook,
+    app: Smartphone,
     developer: Code,
 }
 
