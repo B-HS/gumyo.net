@@ -1495,7 +1495,6 @@
             "accessGranted": "Your request for access was granted",
             "automation": "Automation {name}: {text}",
             "automationFailed": "An automation failed: {name}",
-            "webhook": "Turned off, because it could not be reached. Check its address.",
             "other": "Something is new"
         },
         "reminderComplete": "Done",
@@ -1521,7 +1520,6 @@
             "access_request": "Access request",
             "assigned": "Assigned to you",
             "automation": "Automation",
-            "webhook": "Webhook turned off",
             "test": "The test notification has arrived",
             "other": "Something new"
         },

@@ -56,7 +56,6 @@ const NOTIFICATIONS = [
         data: { text: '표를 샀어요' },
     }),
     createMemoNotification({ id: 1, kind: null, pageTitle: '옛 메모', readAt: '2026-12-28T00:00:00.000Z' }),
-    createMemoNotification({ id: 0, kind: 'webhook', data: { name: '배포 알림', webhookId: 'hook' }, readAt: '2026-12-27T00:00:00.000Z' }),
 ]
 const SCHEDULES = [createMemoSchedule({ id: 's-1', pageId: 'week', repeat: { freq: 'WEEKLY' }, nextAt: '2027-01-05T00:00:00.000Z' })]
 
@@ -114,10 +113,6 @@ describe('받은 알림', () => {
         expect(within(await findRow('여행 준비')).getByText('김서연님의 댓글: 표를 샀어요')).toBeDefined()
         expect(within(await findRow('옛 메모')).getByText('새 소식이 있습니다')).toBeDefined()
         expect(within(pane()).getByText('읽지 않음 2개')).toBeDefined()
-
-        const webhook = within(await findRow('배포 알림'))
-        expect(webhook.getByText(/^받지 못해 꺼졌습니다/)).toBeDefined()
-        expect(webhook.getByRole('link').getAttribute('href')).toBe('/app/settings/webhooks/hook')
 
         await press(await within(await findRow('여행 준비')).findByRole('link'))
         expect(window.location.pathname + window.location.search).toBe('/app/p/trip')

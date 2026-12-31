@@ -52,6 +52,7 @@ export const placeSearchQueryOptions = (name: string, locale: string) =>
         queryFn: () => findPlaces(name, locale),
         enabled: name !== '',
         staleTime: Number.POSITIVE_INFINITY,
+        gcTime: Number.POSITIVE_INFINITY,
         retry: false,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,

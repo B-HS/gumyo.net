@@ -1495,7 +1495,6 @@
             "accessGranted": "권한 요청이 받아들여졌습니다",
             "automation": "자동화 {name}: {text}",
             "automationFailed": "자동화가 멈췄습니다: {name}",
-            "webhook": "받지 못해 꺼졌습니다. 주소를 확인하세요.",
             "other": "새 소식이 있습니다"
         },
         "reminderComplete": "완료",
@@ -1521,7 +1520,6 @@
             "access_request": "권한 요청",
             "assigned": "맡은 일",
             "automation": "자동화",
-            "webhook": "웹훅 꺼짐",
             "test": "시험 알림이 잘 왔습니다",
             "other": "새 소식"
         },

@@ -18,7 +18,7 @@
 | `NEXT_PUBLIC_HUB_API_URL` | 브라우저가 hub 를 부르는 주소. gumyo, mail, memo, storage, trender 의 CSP 에도 들어간다 | 개발은 `http://localhost:9999`. 운영은 그 주소를 쓰는 요청이 500 이다. 이 다섯 사이트는 모든 주소가 500 이다 |
 | `HUB_API_URL` | 서버가 hub 를 부르는 주소. 운영에서는 방문자의 주소 머리글을 덮어쓰는 프록시를 거치지 않는 내부 주소를 넣는다. 거치면 모든 방문자가 hub 의 요청 한도 하나를 나눠 쓴다 | 위의 공개 주소 |
 | `NEXT_PUBLIC_HUB_UPLOAD_URL` | 파일을 바로 받는 주소. storage 의 올리기와 CSP, mail 의 본문 정화가 쓴다. hub 가 직접 받으므로 비워 둔다 | hub 의 공개 주소 |
-| `NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL` | memo 가 이름으로 장소를 찾는 주소. Nominatim 의 `/search` 다. memo 의 CSP 에도 들어간다. 켜기 전에 `sites/memo.md` 의 조건을 읽는다 | 찾기 단추가 없다. 지도를 누르거나 좌표를 붙인다 |
+| `NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL` | memo 가 이름으로 장소를 찾는 주소. Nominatim 의 `/search` 다. memo 의 CSP 에도 들어간다. 조건은 `sites/memo.md` 에 있다. `off` 면 찾기 단추가 없다. 바꾼 뒤에는 다시 배포한다 | OpenStreetMap 의 공용 주소 |
 | `<접두사>_SITE_URL` | 시험 호스트의 주소. `BLOG_`, `CALENDAR_`, `GUMYO_`, `MAIL_`, `RBMS_`, `RESUME_`, `RIREKISYO_`, `STORAGE_`, `TRENDER_` 가 읽고 `TRIP_` 은 개발에서만 읽는다. 서버를 띄울 때 한 번 읽고, 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다 | 운영 주소. 운영에는 넣지 않는다 |
 | `IMAGE_DEV_ORIGIN` | 로컬 검증에서 최적화할 그림의 출처(http 나 https). 빌드와 실행에 모두 넣는다. 운영 이미지에는 넣지 않는다 | 운영 그림의 호스트만 최적화한다 |
 
@@ -37,7 +37,7 @@
 | 이름 | 종류 | 내용 |
 | --- | --- | --- |
 | `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL` | variable | 위의 공개 값 |
-| `NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL` | variable | 위의 공개 값. 없어도 배포한다 |
+| `NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL` | variable | 위의 공개 값. 없으면 OpenStreetMap 의 공용 주소. 끌 때는 `off` |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | secret | 서버의 실행 환경에 넣은 것과 같은 값 |
 | `WIREGUARD_CONFIG` | secret | 서버의 사설망에 들어가는 설정 파일 전체 |
 | `DEPLOY_SSH_KEY` | secret | 배포 개인 키. 서버의 정해진 명령만 부를 수 있다 |

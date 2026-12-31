@@ -13,7 +13,6 @@ export const NOTIFICATION_KINDS = [
     'access_request',
     'assigned',
     'automation',
-    'webhook',
 ] as const
 
 const text = z.string().nullish().catch(null)
@@ -29,7 +28,6 @@ const notificationDataSchema = z.looseObject({
     outcome: text,
     blockId: text,
     threadId: text,
-    webhookId: text,
     isGranted: z.boolean().nullish().catch(null),
 })
 
