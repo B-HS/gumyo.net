@@ -16,13 +16,15 @@ type ChoiceListProps = {
     emptyText: string
     isDisabled: boolean
     onChoose: (id: string) => void
+    /** Stands below the choices, such as the end of a list that goes on. */
+    end?: ReactNode
 }
 
 const MAX_LENGTH = 200
 const SKELETON_COUNT = 4
 
 /** Finds one thing by its name. A press takes it. */
-export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, choices, isLoading, emptyText, isDisabled, onChoose }) => {
+export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, choices, isLoading, emptyText, isDisabled, onChoose, end }) => {
     const id = useId()
 
     const renderChoices = () => {
@@ -61,7 +63,10 @@ export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, cho
                     onChange={({ target }) => onTextChange(target.value)}
                 />
             </label>
-            <ScrollFrame className='h-80'>{renderChoices()}</ScrollFrame>
+            <ScrollFrame className='h-80'>
+                {renderChoices()}
+                {end}
+            </ScrollFrame>
         </div>
     )
 }

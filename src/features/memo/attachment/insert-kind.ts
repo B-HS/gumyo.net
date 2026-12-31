@@ -1,4 +1,5 @@
 import {
+    Bookmark,
     CirclePlay,
     Database,
     FilePlus,
@@ -15,7 +16,19 @@ import {
 } from 'lucide-react'
 
 export type InsertKind =
-    'image' | 'file' | 'drawing' | 'scan' | 'recording' | 'ai' | 'aiBlock' | 'meeting' | 'bookmark' | 'database' | 'button' | 'childPage'
+    | 'image'
+    | 'file'
+    | 'drawing'
+    | 'scan'
+    | 'recording'
+    | 'ai'
+    | 'aiBlock'
+    | 'meeting'
+    | 'bookmark'
+    | 'articleQuote'
+    | 'database'
+    | 'button'
+    | 'childPage'
 
 export type InsertCommand = { id: InsertKind; Icon: LucideIcon; keywords: readonly string[] }
 
@@ -32,5 +45,22 @@ export const INSERT_COMMANDS: readonly InsertCommand[] = [
     { id: 'aiBlock', Icon: Sparkles, keywords: ['ai블록', '자동', 'aiblock', 'prompt', 'AIブロック'] },
     { id: 'database', Icon: Database, keywords: ['데이터베이스', 'database', 'linkedview', 'データベース'] },
     { id: 'button', Icon: CirclePlay, keywords: ['버튼', 'button', 'ボタン'] },
+    {
+        id: 'articleQuote',
+        Icon: Bookmark,
+        keywords: [
+            '내북마크',
+            '북마크인용',
+            '인용',
+            '기사',
+            'trend',
+            'mybookmarks',
+            'quotebookmark',
+            'article',
+            'マイブックマーク',
+            'ブックマークから引用',
+            '記事',
+        ],
+    },
     { id: 'bookmark', Icon: Link2, keywords: ['북마크', 'bookmark', 'webpage', 'ブックマーク'] },
 ]

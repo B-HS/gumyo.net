@@ -156,6 +156,7 @@
         "blockMoveUp": "Move up",
         "blockName": {
             "blockquote": "Quote",
+            "articleQuote": "Quote from my bookmarks",
             "bookmark": "Bookmark",
             "bulletList": "List",
             "codeBlock": "Code",

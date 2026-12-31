@@ -156,6 +156,7 @@
         "blockMoveUp": "위로 옮기기",
         "blockName": {
             "blockquote": "인용",
+            "articleQuote": "내 북마크에서 인용하기",
             "bookmark": "북마크",
             "bulletList": "목록",
             "codeBlock": "코드",
