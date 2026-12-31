@@ -1,6 +1,6 @@
 # Sharpening 대조표
 
-`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.0 이다. 함정과 문구를 넘기는 방법은 [Sharpening 문서](../sharpening-components.md), 모양과 값은 [화면 기준](./ui-spec.md)에 있다.
+`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.1 이다. 함정과 문구를 넘기는 방법은 [Sharpening 문서](../sharpening-components.md), 모양과 값은 [화면 기준](./ui-spec.md)에 있다.
 
 - 새 조각을 만들면 그 묶음의 표에 한 줄을 더한다. 이유를 적을 수 없으면 Sharpening 의 것을 쓴다.
 - 화면을 그리지 않는 파일(`*.constant.ts`, 타입, 계산 함수)은 적지 않는다.
@@ -170,7 +170,9 @@
 | `src/features/app-shell/page-frame.tsx` | 없음 | `VirtualScroll`, `PageFrameBar`, `PageBarBack` | 제목 막대, 도구 줄, 스크롤 본문, 하단 바를 묶는 화면 틀이 없다. 본문 끝의 1px 를 잘라 하단 바의 위 선과 겹치지 않게 한다 |
 | `src/features/app-shell/not-found-frame.tsx` | 없음 | `PageFrame`, `NotFoundNotice` | 셸 안에서 없는 항목을 알리는 화면이다. 항목 이름과 갈 곳을 속성으로 받는다 |
 | `src/features/app-shell/sidebar-nav.tsx` | `Sidebar` | `SidebarNavLink` | 이름 있는 `nav` 와 하위 메뉴의 켜짐 판정을 더한다 |
-| `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 개수는 0 을 흐리게 하고 천 단위를 끊으려고 `CountText` 로 이름 칸 안에 넣는다. `trailing` 으로 옮길 수 있다 |
+| `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `SidebarTooltip` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `SidebarTooltip` 을 쓴다. 오른쪽 값은 `trailing` 으로 넘긴다 |
+| `src/features/app-shell/sidebar-tooltip.tsx` | `Tooltip` | `Tooltip` | 접혔을 때만 이름을 띄운다. 접고 펴도 줄이 같은 요소로 남는다 |
+| `src/features/app-shell/sidebar-fold.tsx` | `Collapsible` | 없음 | 접힌 사이드바에 자리가 없는 줄을 폭과 같은 시간에 접고 초점에서 뺀다. 누르는 단추가 없다 |
 | `src/features/app-shell/shell-sidebar-portal.tsx` | 없음 | 없음 | 화면의 패널을 사이드바의 메뉴 아래에 그린다. 휴대폰의 메뉴가 닫혀 있으면 그리지 않는다 |
 | `src/features/app-shell/sidebar-footer.tsx` | `Sidebar` 의 `footer` | `ThemeButton`, `LocaleDropdown` | `footer` 는 자리만 준다. 접으면 40px 칸을 세로로 쌓는다 |
 | `src/features/account-menu/account-menu.tsx` | `DropdownMenu` | `DropdownMenu`, `Button` `bar-sm`, `Spinner`, `UserAvatar` | 계정 메뉴 컴포넌트가 없다 |

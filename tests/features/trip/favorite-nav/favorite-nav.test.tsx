@@ -92,7 +92,8 @@ describe('FavoriteNav', () => {
         renderNav({ trips: TRIPS, isCollapsed: true })
 
         expect(screen.getByRole('link', { name: '오사카 여행 노트' })).toBeDefined()
-        expect(screen.queryByText('즐겨찾기')).toBeNull()
+        expect(screen.getByRole('region', { name: '즐겨찾기' })).toBeDefined()
+        expect(screen.queryByRole('heading', { name: '즐겨찾기' })).toBeNull()
     })
 
     test('불러오지 못하면 빈 목록과 다른 안내를 보이고 다시 시도할 수 있다', async () => {
