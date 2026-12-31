@@ -85,6 +85,16 @@ describe('첨부 목록', () => {
         expect(screen.getAllByRole('button', { name: 'Preview' })).toHaveLength(1)
         expect(screen.getAllByRole('button', { name: 'Download' })).toHaveLength(2)
     })
+
+    test.each([
+        ['folder-1', 'https://storage.gumyo.net/storage?folder=folder-1'],
+        [null, 'https://storage.gumyo.net/storage'],
+    ])('보관함에 저장된 첨부에만 그 폴더(%p)를 여는 링크를 둔다', (assetFolderId, href) => {
+        renderAttachments({ attachments: [{ ...DOCUMENT, assetId: 5, assetFolderId }, PHOTO] })
+        expect(screen.getAllByRole('link').map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([
+            ['Saved to your storage. Open the folder', href],
+        ])
+    })
 })
 
 describe('내려받기', () => {
