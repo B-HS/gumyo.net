@@ -3107,6 +3107,7 @@
                 "ai": "AI",
                 "transfer": "가져오기와 내보내기",
                 "webhooks": "웹훅",
+                "app": "앱 설치",
                 "developer": "개발자",
                 "connect": "다른 AI에서 메모 쓰기"
             },
@@ -3120,6 +3121,7 @@
                 "ai": "답을 쓰는 AI와 메모를 찾는 방법",
                 "transfer": "Notion, Evernote, Markdown 파일과 ZIP",
                 "webhooks": "메모가 바뀌면 다른 서비스에 알리기",
+                "app": "iPhone과 Mac의 앱",
                 "developer": "API로 프로그램을 만들 때",
                 "connect": "Claude Code, Codex 같은 앱에 메모 잇기"
             },
@@ -3192,6 +3194,16 @@
             "label": "앱의 도구",
             "inbox": "알림",
             "inboxUnread": "알림, 읽지 않음 {count}개"
+        },
+        "appInstall": {
+            "description": "스토어에 올리지 않은 앱이라 여기서 받습니다. iPhone은 개발자 계정에 등록한 기기에만 설치됩니다.",
+            "none": "아직 올린 앱이 없습니다",
+            "install": "설치",
+            "download": "내려받기",
+            "onPhone": "iPhone의 Safari에서 이 화면을 열면 설치할 수 있습니다",
+            "forbidden": "관리자만 앱을 설치할 수 있습니다.",
+            "loadFailed": "앱을 불러오지 못했습니다",
+            "failed": "앱을 받지 못했습니다. 다시 시도하세요."
         }
     }
 }

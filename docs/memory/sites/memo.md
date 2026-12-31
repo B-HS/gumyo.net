@@ -403,7 +403,7 @@
 | 메모와 그 댓글 하나 | `/app/p/<id>?in=<목록>&thread=<대화의 id>` |
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
-| 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
+| 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `app`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
 | 받은 알림. 처음 화면 위에 알림 상자가 열린다. 닫으면 `/app` 이 된다 | `/app/inbox` |
 | 웹훅 하나와 보낸 기록 | `/app/settings/webhooks/<id>` |
 | 질문하기 | `/app/ask`, `/app/ask/<id>` |
