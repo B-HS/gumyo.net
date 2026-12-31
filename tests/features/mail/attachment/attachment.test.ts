@@ -9,6 +9,8 @@ const createAttachment = (overrides: Partial<MailboxAttachment>): MailboxAttachm
     sizeBytes: 100,
     isInline: true,
     contentId: null,
+    assetId: null,
+    assetFolderId: null,
     ...overrides,
 })
 
