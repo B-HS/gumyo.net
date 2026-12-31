@@ -79,5 +79,6 @@ export const MEMO_QUERY_KEY = {
     /** The maps of Apple, and the places that they know by a name. */
     APPLE_MAPS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'apple-maps'] as const,
     PLACES_CALLED: (name: string, locale: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'places-called', name, locale] as const,
+    PLACE: (placeId: string, locale: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'place', placeId, locale] as const,
     SEARCH: (words: string, filter: unknown, sort: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter, sort] as const,
 } as const

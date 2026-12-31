@@ -2263,7 +2263,10 @@
             "without": "장소가 없는 행 {count}개는 지도에 없습니다.",
             "choosePlace": "장소 고르기",
             "edit": "장소 바꾸기",
-            "openNamed": "{name}, 지도에서 열기"
+            "openNamed": "{name}, 지도에서 열기",
+            "foundHint": "이름은 쓴 대로 두고, 이 내용은 볼 때마다 Apple 지도에서 가져옵니다.",
+            "lost": "이 장소를 Apple 지도에서 가져오지 못했습니다.",
+            "lostRows": "Apple 지도에서 장소를 가져오지 못한 행 {count}개는 지도에 없습니다."
         },
         "feed": {
             "open": "이어서 읽기",

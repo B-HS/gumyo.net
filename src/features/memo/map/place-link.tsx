@@ -2,19 +2,18 @@ import { ExternalLink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import { type Position, writePosition } from '@entities/memo/database/map'
-import { createMapHref } from '@shared/memo/constants/map'
+import { getSpotHref, type Spot, writePosition } from '@entities/memo/database/map'
 
-type PlaceLinkProps = { name: string; position: Position; className?: string }
+type PlaceLinkProps = { name: string; spot: Spot; className?: string }
 
 /** The name of a place, which opens it on Apple Maps. */
-export const PlaceLink: FC<PlaceLinkProps> = ({ name, position, className }) => {
+export const PlaceLink: FC<PlaceLinkProps> = ({ name, spot, className }) => {
     const t = useTranslations('memo.map')
-    const label = name || writePosition(position)
+    const label = name || ('placeId' in spot ? t('property') : writePosition(spot))
 
     return (
         <a
-            href={createMapHref(position.latitude, position.longitude, name)}
+            href={getSpotHref(spot, name)}
             target='_blank'
             rel='noopener noreferrer'
             aria-label={t('openNamed', { name: label })}

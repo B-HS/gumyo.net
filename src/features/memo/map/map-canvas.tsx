@@ -7,6 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { fitMap, type MapView, MAX_ZOOM, MIN_ZOOM, type Position, zoomMap } from '@entities/memo/database/map'
 import { AppleMapLayer } from '@features/memo/map/apple-map-layer'
+import { MapNotice } from '@features/memo/map/map-notice'
 import { useAppleMaps } from '@features/memo/map/use-apple-maps'
 import { useMapMoves } from '@features/memo/map/use-map-moves'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
@@ -55,12 +56,7 @@ export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, i
         return () => observer.disconnect()
     }, [mapRef])
 
-    if (maps === null)
-        return (
-            <div data-slot='map' className={cn('flex min-h-0 min-w-0 items-center justify-center bg-muted/40 p-4', className)}>
-                <p className='text-xs text-muted-foreground'>{t('unavailable')}</p>
-            </div>
-        )
+    if (maps === null) return <MapNotice className={className}>{t('unavailable')}</MapNotice>
 
     return (
         <div ref={seenRef} data-slot='map' className={cn('relative isolate flex min-h-0 min-w-0 overflow-hidden bg-muted/40', className)}>

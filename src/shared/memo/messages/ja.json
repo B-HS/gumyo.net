@@ -2263,7 +2263,10 @@
             "without": "場所のない{count}行は地図にありません。",
             "choosePlace": "場所を選ぶ",
             "edit": "場所を変える",
-            "openNamed": "{name}を地図で開く"
+            "openNamed": "{name}を地図で開く",
+            "foundHint": "名前は書いたとおりに残り、この内容は見るたびに Apple マップから取得します。",
+            "lost": "この場所を Apple マップから取得できませんでした。",
+            "lostRows": "Apple マップから場所を取得できなかった行 {count} 件は地図にありません。"
         },
         "feed": {
             "open": "続きを読む",

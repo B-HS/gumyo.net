@@ -6,10 +6,14 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { SetLocaleContext } from '@shared/i18n/use-set-locale'
 import memoKo from '@shared/memo/messages/ko.json'
 import { createMemoFolder, createMemoPage } from '@tests/support/create-memo-page'
+import { setUpFakeAppleMaps } from '@tests/support/fake-apple-maps'
+import { fakeIntersectionObserver } from '@tests/support/fake-intersection-observer'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+
+fakeIntersectionObserver({ isAlwaysVisible: true })
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -39,9 +43,10 @@ const start = async (
     path: string,
     bodies: Record<string, JSONContent[]> = { plan: PLAN },
     answer?: Parameters<typeof setUpFakeMemoHub>[0]['answer'],
+    mapsToken: string | null = null,
 ) => {
     window.history.replaceState(null, '', path)
-    const hub = setUpFakeMemoHub({ pages: PAGES, bodies, answer })
+    const hub = setUpFakeMemoHub({ pages: PAGES, bodies, answer, mapsToken })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
         <Wrapper>
@@ -217,6 +222,29 @@ test('/지도 로 장소를 고르고 이름을 고친다', async () => {
     )
     await press(screen.getByRole('button', { name: '장소 바꾸기' }))
     expect(within(await screen.findByRole('dialog', { name: '장소 고르기' })).getByDisplayValue('시청')).toBeDefined()
+})
+
+test('찾은 장소의 지도는 번호로 찾아오고, 지도를 누르면 그 자리로 바꾼다', async () => {
+    const { lookedUp } = setUpFakeAppleMaps({
+        바다: [{ id: 'I1', name: '애월 바다', formattedAddress: '제주시 애월읍', coordinate: { latitude: 33.46, longitude: 126.31 } }],
+    })
+    const map = { type: 'map', attrs: { id: 'map-1', placeId: 'I1', name: '바다' } }
+    const lost = { type: 'map', attrs: { id: 'map-2', placeId: 'I2', name: '사라진 곳' } }
+    const hub = await start('/app/p/plan', { plan: [...PLAN, map, lost] }, undefined, 'the-token')
+    expect(await screen.findByRole('application', { name: '바다' }, PATIENCE)).toBeDefined()
+    expect(await screen.findByText('이 장소를 Apple 지도에서 가져오지 못했습니다.', undefined, PATIENCE)).toBeDefined()
+    expect(lookedUp.toSorted()).toEqual(['I1', 'I2'])
+    expect(screen.getByRole('link', { name: '바다, 지도에서 열기' }).getAttribute('href')).toBe('https://maps.apple.com/place?place-id=I1')
+
+    await press(screen.getAllByRole('button', { name: '장소 바꾸기' })[0]!)
+    const form = await screen.findByRole('dialog', { name: '장소 고르기' })
+    expect(within(form).getByText('애월 바다')).toBeDefined()
+    await change(within(form).getByRole('textbox', { name: '자리' }), '33.3, 126.2')
+    await press(within(form).getByRole('button', { name: '마치기' }))
+    const readMap = () => hub.getBody('plan').content?.find(({ type }) => type === 'map')?.attrs
+    await waitFor(() => expect(readMap()).toMatchObject({ latitude: 33.3, longitude: 126.2, name: '바다' }), PATIENCE)
+    expect(readMap()?.placeId ?? null).toBeNull()
+    globalThis.mapkit = undefined
 })
 
 test('글의 방향을 고른다', async () => {

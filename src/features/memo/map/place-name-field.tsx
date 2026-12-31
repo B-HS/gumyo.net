@@ -10,7 +10,7 @@ import { type FoundPlace, placeSearchQueryOptions } from '@entities/memo/maps/ap
 import { useAppleMaps } from '@features/memo/map/use-apple-maps'
 import { FormField } from '@shared/ui/form-field'
 
-type PlaceNameFieldProps = { id: string; name: string; onChange: (name: string) => void; onFind: (place: FoundPlace) => void }
+type PlaceNameFieldProps = { id: string; name: string; onChange: (name: string) => void; onFind: (place: FoundPlace, askedName: string) => void }
 
 const NAME_MAX_LENGTH = 200
 
@@ -39,7 +39,7 @@ export const PlaceNameField: FC<PlaceNameFieldProps> = ({ id, name, onChange, on
 
     const choose = (place: FoundPlace) => {
         setAsked('')
-        onFind(place)
+        onFind(place, asked)
     }
 
     return (

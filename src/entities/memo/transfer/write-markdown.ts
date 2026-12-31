@@ -1,5 +1,6 @@
 import { readAiBlock } from '@entities/memo/body/ai-block'
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { createPlaceHref } from '@shared/memo/constants/map'
 import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 type MarkdownOptions = {
@@ -187,6 +188,11 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
     }
 
     const writeMap = (node: BodyNode) => {
+        const placeId = readTextAttribute(node, 'placeId')
+        if (placeId !== '') {
+            const address = createPlaceHref(placeId)
+            return `[${escapeMarkdown(readTextAttribute(node, 'name') || address)}](${address})`
+        }
         const { latitude, longitude } = node.attrs ?? {}
         if (typeof latitude !== 'number' || typeof longitude !== 'number') return ''
         const position = `${latitude},${longitude}`

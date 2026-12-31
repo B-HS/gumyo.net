@@ -2,8 +2,11 @@ import type { MemoProperty, MemoSource, MemoView } from '@entities/memo/database
 import { listProperties } from '@entities/memo/database/database-parts'
 import type { MemoPlace } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { createMapHref, createPlaceHref } from '@shared/memo/constants/map'
 
-export type Position = Pick<MemoPlace, 'latitude' | 'longitude'>
+export type Position = { latitude: number; longitude: number }
+/** Where a place is: a position of the user, or a place of Apple Maps that has to be looked up. */
+export type Spot = Position | { placeId: string }
 export type MapView = { center: Position; zoom: number }
 export type Size = { width: number; height: number }
 type Point = { x: number; y: number }
@@ -89,15 +92,16 @@ export const locateOnMap = (position: Position, { center, zoom }: MapView): Poin
 }
 
 export type PlacedRow = { page: MemoPage; place: MemoPlace }
-export type MapPin = Point & { rows: readonly PlacedRow[] }
+export type LocatedRow = PlacedRow & { position: Position }
+export type MapPin = Point & { rows: readonly LocatedRow[] }
 
 /** How much room the name beside a pin needs. */
 const PIN_ROOM = { x: 128, y: 32 }
 
 /** Pins that would lie over each other are one. */
-export const gatherPins = (rows: readonly PlacedRow[], view: MapView): readonly MapPin[] =>
+export const gatherPins = (rows: readonly LocatedRow[], view: MapView): readonly MapPin[] =>
     rows.reduce<readonly MapPin[]>((pins, row) => {
-        const { x, y } = locateOnMap(row.place, view)
+        const { x, y } = locateOnMap(row.position, view)
         const near = pins.find((pin) => Math.abs(pin.x - x) < PIN_ROOM.x && Math.abs(pin.y - y) < PIN_ROOM.y)
         if (near === undefined) return [...pins, { x, y, rows: [row] }]
         return pins.map((pin) => (pin === near ? { ...pin, rows: [...pin.rows, row] } : pin))
@@ -111,12 +115,28 @@ export const findPlaceProperty = (source: MemoSource, { config }: Pick<MemoView,
     return properties.find(({ id }) => id === config.map?.propertyId) ?? properties[0] ?? null
 }
 
-/** The rows that can be on the map. */
+/** The rows that have a place. */
 export const listPlacedRows = (rows: readonly MemoPage[], property: MemoProperty): readonly PlacedRow[] =>
     rows.flatMap((page) => {
         const value = page.values[property.id]
         return value !== undefined && 'place' in value ? [{ page, place: value.place }] : []
     })
+
+export const getPlaceId = (spot: Spot | null) => (spot !== null && 'placeId' in spot ? spot.placeId : null)
+
+/** Where a place is. `null` as long as a place of Apple Maps has not been looked up. */
+export const findPosition = (spot: Spot, found: ReadonlyMap<string, Position>): Position | null =>
+    'placeId' in spot ? (found.get(spot.placeId) ?? null) : { latitude: spot.latitude, longitude: spot.longitude }
+
+export const locateRows = (rows: readonly PlacedRow[], found: ReadonlyMap<string, Position>): readonly LocatedRow[] =>
+    rows.flatMap((row) => {
+        const position = findPosition(row.place, found)
+        return position === null ? [] : [{ ...row, position }]
+    })
+
+/** Shows a place on Apple Maps, outside of the app. */
+export const getSpotHref = (spot: Spot, name: string) =>
+    'placeId' in spot ? createPlaceHref(spot.placeId) : createMapHref(spot.latitude, spot.longitude, name)
 
 const NUMBER = String.raw`(-?\d{1,3}(?:\.\d+)?)`
 /** How map services write a place into their addresses, the pin itself before the middle of the map. */

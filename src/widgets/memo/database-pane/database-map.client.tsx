@@ -5,13 +5,25 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoSource, MemoView, OptionColor } from '@entities/memo/database/database.schema'
-import { findPlaceProperty, fitMap, gatherPins, listPlacedRows, type MapPin as Pin, type MapView, MAX_ZOOM } from '@entities/memo/database/map'
+import {
+    findPlaceProperty,
+    fitMap,
+    gatherPins,
+    getPlaceId,
+    listPlacedRows,
+    locateRows,
+    type MapPin as Pin,
+    type MapView,
+    MAX_ZOOM,
+} from '@entities/memo/database/map'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { MapCanvas } from '@features/memo/map/map-canvas'
 import { MapPin } from '@features/memo/map/map-pin'
+import { useFoundPlaces } from '@features/memo/map/use-found-places'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { EmptyState } from '@shared/ui/empty-state'
 
@@ -36,10 +48,15 @@ export const DatabaseMap: FC<DatabaseMapProps> = ({ source, view, rows, openedRo
     const getName = usePageName()
 
     const property = findPlaceProperty(source, view)
+    const placed = property === null ? [] : listPlacedRows(rows, property)
+    const { ref, hasBeenSeen } = useHasBeenSeen()
+    const placeIds = placed.map(({ place }) => getPlaceId(place))
+    const { places, lostIds } = useFoundPlaces(placeIds, { isWanted: hasBeenSeen })
     if (property === null) return <EmptyState title={t('map.noPlaceTitle')} description={t('map.noPlaceDescription')} icon={<MapPinOff />} />
 
-    const placed = listPlacedRows(rows, property)
+    const located = locateRows(placed, places)
     const missingCount = rows.length - placed.length
+    const lostCount = placeIds.filter((placeId) => placeId !== null && lostIds.has(placeId)).length
 
     const renderPin = (pin: Pin, mapView: MapView, onViewChange: (next: MapView) => void) => {
         const [first, ...others] = pin.rows
@@ -63,7 +80,7 @@ export const DatabaseMap: FC<DatabaseMapProps> = ({ source, view, rows, openedRo
             )
 
         const closer = fitMap(
-            pin.rows.map((row) => row.place),
+            pin.rows.map(({ position }) => position),
             { width: GATHERED_PX, height: GATHERED_PX },
         )
         const canApproach = mapView.zoom < MAX_ZOOM
@@ -104,18 +121,23 @@ export const DatabaseMap: FC<DatabaseMapProps> = ({ source, view, rows, openedRo
     }
 
     return (
-        <div className={cn('flex flex-1 flex-col', HEIGHT_CLASS[view.config.map?.height ?? 'medium'])}>
+        <div ref={ref} className={cn('flex flex-1 flex-col', HEIGHT_CLASS[view.config.map?.height ?? 'medium'])}>
             <MapCanvas
                 key={`${view.id} ${property.id}`}
                 label={t('database.viewType.map')}
-                positions={placed.map(({ place }) => place)}
+                positions={located.map(({ position }) => position)}
                 isWheelFree={view.blockId === null}
                 className='flex-1'
-                renderPins={(mapView, onViewChange) => gatherPins(placed, mapView).map((pin) => renderPin(pin, mapView, onViewChange))}
+                renderPins={(mapView, onViewChange) => gatherPins(located, mapView).map((pin) => renderPin(pin, mapView, onViewChange))}
             />
             {missingCount === 0 ? null : (
                 <p className='shrink-0 border-t border-border bg-card px-4 py-2 text-2xs leading-4 text-muted-foreground md:px-5'>
                     {t('map.without', { count: missingCount })}
+                </p>
+            )}
+            {lostCount === 0 ? null : (
+                <p className='shrink-0 border-t border-border bg-card px-4 py-2 text-2xs leading-4 text-muted-foreground md:px-5'>
+                    {t('map.lostRows', { count: lostCount })}
                 </p>
             )}
         </div>

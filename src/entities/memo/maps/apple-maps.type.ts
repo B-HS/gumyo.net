@@ -22,12 +22,14 @@ export type AppleMap = { visibleMapRect: MapRect; colorScheme: 'dark' | 'light';
 
 export type ApplePlace = { id: string | null; name: string | null; formattedAddress: string | null; coordinate: Coordinate | null }
 
+type AppleLookup = { getPlace: (id: string, options?: { signal?: AbortSignal }) => Promise<ApplePlace> }
 type AppleSearch = { search: (words: string, options?: { signal?: AbortSignal }) => Promise<{ places: readonly ApplePlace[] }> }
 
 /** The parts of MapKit JS 6 that the app uses. */
 export type AppleMaps = {
     Map: new (parent: HTMLElement, options: AppleMapOptions) => AppleMap
     Search: new (options: { language: string; getsUserLocation: boolean }) => AppleSearch
+    PlaceLookup: new (options: { language: string }) => AppleLookup
     loadedLibraries?: readonly string[] | null
     init: (options: { authorizationCallback: (done: (token: string) => void) => void; language: string }) => void
     addEventListener: (type: 'error', listener: (event: Event & { status?: string }) => void) => void

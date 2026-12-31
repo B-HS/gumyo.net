@@ -11,8 +11,11 @@ export const memoDateSchema = z.object({
     reminder: reminderSchema.nullish().catch(undefined),
 })
 
-/** `name` is what somebody calls it, and `address` is empty when nobody has written it. */
-export const memoPlaceSchema = z.object({ name: z.string(), address: z.string().default(''), latitude: z.number(), longitude: z.number() })
+/** `name` is what somebody calls it, and `address` is empty when nobody has written it. A place that was looked for keeps only its id, because Apple lets nobody store the rest. */
+export const memoPlaceSchema = z.union([
+    z.object({ name: z.string(), placeId: z.string().min(1) }),
+    z.object({ name: z.string(), address: z.string().default(''), latitude: z.number(), longitude: z.number() }),
+])
 
 /** Somebody has looked at the row and says that it is right, until a day or for good. The hub knows who and when. */
 export const memoVerificationSchema = z.object({

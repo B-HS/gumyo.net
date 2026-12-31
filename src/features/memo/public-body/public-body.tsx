@@ -297,7 +297,7 @@ const Block: FC<BlockProps> = (props) => {
             )
         case 'map': {
             const place = readMapPlace(node.attrs ?? {})
-            return place === null ? null : <PlaceLink name={place.name} position={place.position} className='h-9 border border-border bg-card' />
+            return place === null ? null : <PlaceLink name={place.name} spot={place.spot} className='h-9 border border-border bg-card' />
         }
         case 'tableOfContents':
             return <PublicContents headings={headings} label={labels.contents} />
