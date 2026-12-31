@@ -2255,7 +2255,8 @@
             "choose": "Choose the place on the map",
             "name": "Name",
             "search": "Search",
-            "searchHint": "Search sends the name to OpenStreetMap to find it.",
+            "searchHint": "Search sends the name to Apple Maps to find it.",
+            "unavailable": "The map cannot be opened",
             "searchFailed": "The search did not work. Try again in a moment.",
             "found": "Places found",
             "foundNothing": "Nothing found. Try another name, or press the map.",
@@ -2272,7 +2273,10 @@
             "without": "{count, plural, one {# row has} other {# rows have}} no place and {count, plural, one {is} other {are}} not on the map.",
             "choosePlace": "Choose a place",
             "edit": "Change place",
-            "openNamed": "Open {name} on the map"
+            "openNamed": "Open {name} on the map",
+            "foundHint": "The name stays as you wrote it. The rest comes from Apple Maps each time you look.",
+            "lost": "Apple Maps did not give this place.",
+            "lostRows": "{count, plural, one {# row is} other {# rows are}} not on the map because Apple Maps did not give the place."
         },
         "feed": {
             "open": "Read on",

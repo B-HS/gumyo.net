@@ -2,15 +2,15 @@
 
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 import { type FC, type ReactNode, useLayoutEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
-import { fitMap, listTiles, type MapView, MAX_ZOOM, MIN_ZOOM, type Position, TILE_PX, zoomMap } from '@entities/memo/database/map'
+import { fitMap, type MapView, MAX_ZOOM, MIN_ZOOM, type Position, zoomMap } from '@entities/memo/database/map'
+import { AppleMapLayer } from '@features/memo/map/apple-map-layer'
+import { MapNotice } from '@features/memo/map/map-notice'
+import { useAppleMaps } from '@features/memo/map/use-apple-maps'
 import { useMapMoves } from '@features/memo/map/use-map-moves'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
-import { MAP_TILE_ORIGIN } from '@shared/constants/remote-image-hosts'
-import { MAP_COPYRIGHT_HREF } from '@shared/memo/constants/map'
 
 type MapCanvasProps = {
     label: string
@@ -27,13 +27,14 @@ type MapCanvasProps = {
 
 const FALLBACK_SIZE = { width: 640, height: 400 }
 
-/** A map that can be moved. The pictures come from OpenStreetMap, and only once the map is on the screen. */
+/** A map that can be moved. Apple draws it, and only once it is on the screen. Whoever cannot have the maps of Apple reads that instead. */
 export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, isWheelFree = false, className, onPress, renderPins }) => {
     const [size, setSize] = useState(FALLBACK_SIZE)
     const [moved, setMoved] = useState<MapView | null>(null)
 
     const t = useTranslations('memo.map')
     const { ref: seenRef, hasBeenSeen } = useHasBeenSeen()
+    const maps = useAppleMaps({ isWanted: hasBeenSeen })
     const fitted = fitMap(positions, size)
     const view = moved ?? (zoom === null ? fitted : { ...fitted, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom))) })
     /** The map stays as it is, although it would fit the new place in another way. */
@@ -55,6 +56,8 @@ export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, i
         return () => observer.disconnect()
     }, [mapRef])
 
+    if (maps === null) return <MapNotice className={className}>{t('unavailable')}</MapNotice>
+
     return (
         <div ref={seenRef} data-slot='map' className={cn('relative isolate flex min-h-0 min-w-0 overflow-hidden bg-muted/40', className)}>
             <div
@@ -68,26 +71,8 @@ export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, i
                     'relative flex-1 touch-none overflow-hidden outline-none select-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
                     onPress === undefined ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair',
                 )}>
-                <div className='absolute top-1/2 left-1/2 size-0'>
-                    <div aria-hidden='true' className='pointer-events-none grayscale dark:invert'>
-                        {hasBeenSeen
-                            ? listTiles(view, size).map(({ key, x, y, zoom, left, top }) => (
-                                  <Image
-                                      key={key}
-                                      src={`${MAP_TILE_ORIGIN}/${zoom}/${x}/${y}.png`}
-                                      alt=''
-                                      width={TILE_PX}
-                                      height={TILE_PX}
-                                      unoptimized
-                                      draggable={false}
-                                      className='absolute size-64 max-w-none'
-                                      style={{ left, top }}
-                                  />
-                              ))
-                            : null}
-                    </div>
-                    {renderPins(view, setMoved)}
-                </div>
+                {maps === undefined ? null : <AppleMapLayer maps={maps} view={view} size={size} />}
+                <div className='absolute top-1/2 left-1/2 size-0'>{renderPins(view, setMoved)}</div>
             </div>
             <div className='absolute end-2 top-2 flex flex-col border border-border bg-card'>
                 <Button
@@ -112,13 +97,6 @@ export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, i
                     <Maximize aria-hidden='true' />
                 </Button>
             </div>
-            <a
-                href={MAP_COPYRIGHT_HREF}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='absolute end-0 bottom-0 bg-card px-1.5 py-1 text-2xs leading-none text-muted-foreground hover:text-foreground focus-visible:outline-1 focus-visible:outline-ring'>
-                © OpenStreetMap
-            </a>
         </div>
     )
 }

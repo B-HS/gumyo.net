@@ -1,21 +1,8 @@
 import { z } from 'zod'
 import { FORM_AUDIENCES, OPTION_COLORS, questionShapeSchema } from '@entities/memo/database/database.schema'
 
-/** What somebody can answer who knows nothing of the database. */
-export const ASKED_TYPES = [
-    'title',
-    'text',
-    'number',
-    'select',
-    'multi_select',
-    'status',
-    'date',
-    'checkbox',
-    'url',
-    'email',
-    'phone',
-    'place',
-] as const
+/** What somebody can answer who knows nothing of the database. A place is not asked for, since only admins may use one. */
+export const ASKED_TYPES = ['title', 'text', 'number', 'select', 'multi_select', 'status', 'date', 'checkbox', 'url', 'email', 'phone'] as const
 
 const openQuestionSchema = questionShapeSchema.extend({
     propertyId: z.string(),

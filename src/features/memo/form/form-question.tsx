@@ -1,7 +1,6 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import dynamic from 'next/dynamic'
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Checkbox } from '@sharpening/core/components/checkbox'
@@ -35,8 +34,6 @@ type FormQuestionProps = {
 type ControlProps = Omit<FormQuestionProps, 'problem'> & { id: string; labelId: string; describedBy: string | undefined; isWrong: boolean }
 
 const NOTHING = ''
-/** Few forms ask for a place, so the map only comes when it is wanted. */
-const PlaceAnswer = dynamic(() => import('@features/memo/form/place-answer').then((module) => module.PlaceAnswer))
 /** What an answer to the question about the title may have, which is less than a title can have. */
 const FORM_TITLE_MAX_LENGTH = Math.min(TITLE_MAX_LENGTH, 300)
 const LINES = 4
@@ -190,8 +187,6 @@ const Control: FC<ControlProps> = (props) => {
                     className='max-w-60'
                 />
             )
-        case 'place':
-            return <PlaceAnswer labelId={props.labelId} value={value} onChange={onChange} />
         case 'number':
             return (
                 <Input
@@ -227,7 +222,7 @@ const Control: FC<ControlProps> = (props) => {
     }
 }
 
-const GROUP_TYPES: readonly AskedType[] = ['select', 'status', 'multi_select', 'place']
+const GROUP_TYPES: readonly AskedType[] = ['select', 'status', 'multi_select']
 
 /** One question with the way to answer it. */
 export const FormQuestion: FC<FormQuestionProps> = ({ problem, ...props }) => {

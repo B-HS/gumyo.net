@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, useEffect, useRef } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
+import { getSpotHref } from '@entities/memo/database/map'
 import { readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -12,7 +13,6 @@ import { RowButton } from '@features/memo/automation/row-button'
 import { type EditStep, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
-import { createMapHref } from '@shared/memo/constants/map'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { BranchToggle } from '@features/memo/database-view/branch-toggle'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -58,7 +58,7 @@ const getOutsideHref = (value: MemoValue | null) => {
     if (text === '' || value === null) return null
     if ('email' in value) return `mailto:${text}`
     if ('phone' in value) return `tel:${text}`
-    if ('place' in value) return createMapHref(value.place.latitude, value.place.longitude)
+    if ('place' in value) return getSpotHref(value.place, value.place.name)
     if (!('url' in value)) return null
     return WEB_ADDRESS.test(text) ? text : `https://${text}`
 }

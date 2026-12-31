@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
-import { getPlaceSearchUrl } from '@shared/api/place-search-url'
-import { MAP_TILE_ORIGIN, PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
+import { APPLE_MAPS_SOURCES } from '@shared/constants/apple-maps-origin'
+import { PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
@@ -38,6 +38,8 @@ type SiteProxyConfig = {
 
 const INLINE = "'unsafe-inline'"
 const EVAL = "'unsafe-eval'"
+/** Apple draws its maps with it. */
+const WEB_ASSEMBLY = "'wasm-unsafe-eval'"
 const DEVELOPMENT_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [] : [EVAL]
 const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 
@@ -52,12 +54,6 @@ const MEMO_APP_PATH = /^\/app(?:\/|$)/
 const MEMO_EMBED_PATH = /^\/embed\//
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
-
-/** The service that finds places by their names, where it is on. */
-const getPlaceSearchOrigins = () => {
-    const url = getPlaceSearchUrl()
-    return url === null ? [] : [new URL(url).origin]
-}
 
 const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
 
@@ -135,20 +131,20 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         getResponseHeaders: ({ pathname, nonce }) => ({
             'Content-Security-Policy': createContentSecurityPolicy(
                 {
-                    script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
+                    script: [`'nonce-${nonce}'`, "'strict-dynamic'", WEB_ASSEMBLY, ...DEVELOPMENT_SCRIPT_SOURCES],
                     style: [INLINE],
-                    img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, MAP_TILE_ORIGIN],
+                    img: ['data:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, ...APPLE_MAPS_SOURCES],
                     media: ['blob:', ...getDriveDownloadSources()],
                     connect: [
                         ...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]),
                         SIGNED_FILE_HOST,
                         EXCHANGE_RATE_ORIGIN,
                         ...LOCAL_MODEL_HOSTS,
-                        ...getPlaceSearchOrigins(),
+                        ...APPLE_MAPS_SOURCES,
                     ],
                     font: [],
                     frame: ['blob:', ...getDriveDownloadSources(), ...EMBED_ORIGINS],
-                    worker: [],
+                    worker: APPLE_MAPS_SOURCES,
                     manifest: [],
                 },
                 { isEmbeddable: MEMO_EMBED_PATH.test(pathname) },
