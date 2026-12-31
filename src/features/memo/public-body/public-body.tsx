@@ -13,7 +13,7 @@ import { isInkOnly } from '@features/memo/drawing/is-ink-only'
 import { CodeView } from '@features/memo/code/code-view'
 import { EmbedFrame } from '@features/memo/embed/embed-frame'
 import { readMapPlace } from '@features/memo/map/map-place'
-import { PlaceMap } from '@features/memo/map/place-map'
+import { PlaceLink } from '@features/memo/map/place-link'
 import { MathView } from '@features/memo/math/math-view'
 import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
@@ -297,7 +297,7 @@ const Block: FC<BlockProps> = (props) => {
             )
         case 'map': {
             const place = readMapPlace(node.attrs ?? {})
-            return place === null ? null : <PlaceMap place={place} />
+            return place === null ? null : <PlaceLink name={place.name} position={place.position} className='h-9 border border-border bg-card' />
         }
         case 'tableOfContents':
             return <PublicContents headings={headings} label={labels.contents} />

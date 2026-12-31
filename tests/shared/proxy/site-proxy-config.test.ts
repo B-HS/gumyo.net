@@ -31,17 +31,10 @@ describe('운영의 CSP', () => {
         )
     })
 
-    test('memo 는 nonce 가 있는 스크립트만 실행하고 hub 와 첨부와 아바타와 지도와 이 컴퓨터의 AI 와 환율과 넣은 화면의 주소를 허용한다', () => {
+    test('memo 는 nonce 가 있는 스크립트만 실행하고 hub 와 첨부와 아바타와 Apple 지도와 이 컴퓨터의 AI 와 환율과 넣은 화면의 주소를 허용한다', () => {
         expect(readPolicy('memo')).toBe(
-            `${FIXED_POLICY}; script-src 'self' 'nonce-abc' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hub.example.test https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://tile.openstreetmap.org; media-src 'self' blob: https://hub.example.test https://*.r2.cloudflarestorage.com; connect-src 'self' https://hub.example.test https://upload.example.test https://*.r2.cloudflarestorage.com https://api.frankfurter.dev http://localhost:* http://127.0.0.1:*; font-src 'self'; frame-src 'self' blob: https://hub.example.test https://*.r2.cloudflarestorage.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://www.figma.com https://open.spotify.com https://codepen.io; worker-src 'self'; manifest-src 'self'`,
+            `${FIXED_POLICY}; script-src 'self' 'nonce-abc' 'strict-dynamic' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hub.example.test https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://*.apple-mapkit.com blob:; media-src 'self' blob: https://hub.example.test https://*.r2.cloudflarestorage.com; connect-src 'self' https://hub.example.test https://upload.example.test https://*.r2.cloudflarestorage.com https://api.frankfurter.dev http://localhost:* http://127.0.0.1:* https://*.apple-mapkit.com blob:; font-src 'self'; frame-src 'self' blob: https://hub.example.test https://*.r2.cloudflarestorage.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://www.figma.com https://open.spotify.com https://codepen.io; worker-src 'self' https://*.apple-mapkit.com blob:; manifest-src 'self'`,
         )
-    })
-
-    test('memo 는 이름으로 장소를 찾는 주소가 있을 때만 그곳에 연결한다', () => {
-        expect(readPolicy('memo')).not.toContain('https://places.example.test')
-        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'https://places.example.test/search'
-        expect(readPolicy('memo')).toContain("http://127.0.0.1:* https://places.example.test; font-src 'self'")
-        delete process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL
     })
 
     test('scan-cropper 는 사진 해석에 필요한 eval 과 blob 을 허용한다', () => {

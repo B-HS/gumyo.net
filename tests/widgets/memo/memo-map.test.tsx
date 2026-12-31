@@ -8,6 +8,7 @@ import { SetLocaleContext } from '@shared/i18n/use-set-locale'
 import memoKo from '@shared/memo/messages/ko.json'
 import { createMemoFolder, createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoProperty, createMemoSource, createMemoView } from '@tests/support/create-memo-source'
+import { setUpFakeAppleMaps } from '@tests/support/fake-apple-maps'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
@@ -44,7 +45,11 @@ const press = (element: HTMLElement) => act(async () => fireEvent.click(element)
 
 const start = async (
     type: ViewType,
-    { hasPlaces = true, blocks = {} }: { hasPlaces?: boolean; blocks?: Record<string, readonly MemoBlock[]> } = {},
+    {
+        hasPlaces = true,
+        blocks = {},
+        mapsToken = null,
+    }: { hasPlaces?: boolean; blocks?: Record<string, readonly MemoBlock[]>; mapsToken?: string | null } = {},
 ) => {
     const path = '/app/p/trip?view=view'
     window.history.replaceState(null, '', path)
@@ -66,6 +71,7 @@ const start = async (
         ],
         views: [createMemoView({ id: 'view', pageId: 'trip', sourceId: 'rows', name: '보기', type })],
         blocks,
+        mapsToken,
     })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
@@ -92,13 +98,14 @@ afterEach(() => {
     cleanup()
     mock.restore()
     window.localStorage.clear()
-    delete process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL
+    globalThis.mapkit = undefined
     Object.assign(globalThis, { IntersectionObserver: originalIntersectionObserver })
 })
 
 describe('지도', () => {
     test('행을 자리에 보이고, 겹치는 행은 모아서 고르게 한다', async () => {
-        await start('map')
+        setUpFakeAppleMaps()
+        await start('map', { mapsToken: 'the-token' })
         const map = await screen.findByRole('application', { name: '지도' }, PATIENCE)
         expect(within(map).getByRole('link', { name: '오름' }).getAttribute('href')).toContain('c')
         expect(screen.getByText('장소가 없는 행 1개는 지도에 없습니다.')).toBeTruthy()
@@ -111,17 +118,30 @@ describe('지도', () => {
     })
 
     test('키보드와 단추로 움직이고, 다시 모두 보이게 한다', async () => {
-        await start('map')
+        const { opened } = setUpFakeAppleMaps()
+        await start('map', { mapsToken: 'the-token' })
         const map = await screen.findByRole('application', { name: '지도' }, PATIENCE)
-        expect(document.querySelectorAll('[data-slot=map] img').length).toBeGreaterThan(0)
+        await waitFor(() => expect(opened.some(({ isOpen }) => isOpen)).toBe(true), PATIENCE)
+        const readShown = () => opened.find(({ isOpen }) => isOpen)?.visibleMapRect
+        const firstShown = readShown()
         const readPin = () => map.querySelector<HTMLElement>('[data-slot=map-pin]:last-child')?.style.left
         const first = readPin()
         await act(async () => fireEvent.keyDown(map, { key: 'ArrowRight' }))
         expect(Number.parseFloat(readPin() ?? '')).toBeCloseTo(Number.parseFloat(first ?? '') - 80, 3)
+        expect(readShown()?.origin.x).toBeGreaterThan(firstShown?.origin.x ?? 1)
+        expect(readShown()?.size).toEqual(firstShown?.size ?? { width: 0, height: 0 })
         await press(screen.getByRole('button', { name: '모두 보이게' }))
         expect(readPin()).toBe(first)
         await press(screen.getByRole('button', { name: '가까이' }))
         expect(readPin()).not.toBe(first)
+    })
+
+    test('Apple 지도를 쓸 수 없으면 지도 대신 그렇다고 말한다', async () => {
+        const { opened } = setUpFakeAppleMaps()
+        await start('map')
+        expect(await screen.findByText('지도를 열 수 없습니다', undefined, PATIENCE)).toBeTruthy()
+        expect(screen.queryByRole('application', { name: '지도' })).toBeNull()
+        expect(opened).toEqual([])
     })
 
     test('장소 속성이 없으면 만들라고 한다', async () => {
@@ -130,38 +150,34 @@ describe('지도', () => {
     })
 
     test('이름을 찾아 고르면 자리와 주소가 채워진다', async () => {
-        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'https://places.example/search'
-        const hub = await start('table')
-        const hubFetch = globalThis.fetch
-        const asked: URL[] = []
-        const found = [{ place_id: 7, name: '서울역', display_name: '서울역, 중구, 서울특별시', lat: '37.5546', lon: '126.9707' }]
-        /** The hub answers through a spy already. A second one would take its place. */
-        globalThis.fetch = Object.assign(
-            async (input: RequestInfo | URL, init?: RequestInit) => {
-                const url = new URL(input instanceof Request ? input.url : input, window.location.href)
-                if (url.hostname !== 'places.example') return hubFetch(input, init)
-                asked.push(url)
-                return Response.json(url.searchParams.get('q') === '서울역' ? found : [])
-            },
-            { preconnect: hubFetch.preconnect },
-        )
+        const { asked } = setUpFakeAppleMaps({
+            서울역: [
+                {
+                    id: 'I1',
+                    name: '서울역',
+                    formattedAddress: '대한민국 서울특별시 중구 통일로 1',
+                    coordinate: { latitude: 37.5546, longitude: 126.9707 },
+                },
+            ],
+        })
+        const hub = await start('table', { mapsToken: 'the-token' })
         const row = await screen.findByRole('row', { name: /정하지 않은 곳/ }, PATIENCE)
         await act(async () => fireEvent.doubleClick(row.querySelector('[data-property-id=where]')!))
         const editor = await screen.findByRole('dialog', { name: /장소/ }, PATIENCE)
         const field = within(editor).getByLabelText('이름')
         await act(async () => fireEvent.change(field, { target: { value: '없는 곳' } }))
         expect(asked).toEqual([])
-        await press(within(editor).getByRole('button', { name: '찾기' }))
+        await press(await within(editor).findByRole('button', { name: '찾기' }, PATIENCE))
         expect(await within(editor).findByText(/찾은 곳이 없습니다/, undefined, PATIENCE)).toBeTruthy()
 
         await act(async () => fireEvent.change(field, { target: { value: '서울역' } }))
         await act(async () => fireEvent.keyDown(field, { key: 'Enter' }))
         await press(await within(editor).findByRole('button', { name: /중구/ }, PATIENCE))
-        expect(asked.map(({ searchParams }) => searchParams.get('q'))).toEqual(['없는 곳', '서울역'])
+        expect(asked).toEqual(['없는 곳', '서울역'])
         await press(within(editor).getByRole('button', { name: '마치기' }))
         await waitFor(() =>
             expect(hub.getPage('d')?.values.where).toEqual({
-                place: { name: '서울역', address: '서울역, 중구, 서울특별시', latitude: 37.5546, longitude: 126.9707 },
+                place: { name: '서울역', address: '대한민국 서울특별시 중구 통일로 1', latitude: 37.5546, longitude: 126.9707 },
             }),
         )
     })
@@ -181,7 +197,7 @@ describe('지도', () => {
         await waitFor(() =>
             expect(hub.getPage('d')?.values.where).toEqual({ place: { name: '바다', address: '', latitude: 33.3, longitude: 126.2 } }),
         )
-        expect(within(cell).getByRole('link').getAttribute('href')).toContain('mlat=33.3&mlon=126.2')
+        expect(within(cell).getByRole('link').getAttribute('href')).toContain('ll=33.3%2C126.2')
     })
 })
 

@@ -6,22 +6,23 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
-import { type FoundPlace, placeSearchQueryOptions } from '@entities/memo/place/place-search.query'
-import { getPlaceSearchUrl } from '@shared/api/place-search-url'
+import { type FoundPlace, placeSearchQueryOptions } from '@entities/memo/maps/apple-maps.query'
+import { useAppleMaps } from '@features/memo/map/use-apple-maps'
 import { FormField } from '@shared/ui/form-field'
 
 type PlaceNameFieldProps = { id: string; name: string; onChange: (name: string) => void; onFind: (place: FoundPlace) => void }
 
 const NAME_MAX_LENGTH = 200
 
-/** What a place is called. A press looks for that name on the map, where the service for it is on. */
+/** What a place is called. A press looks for that name on Apple Maps, for those who have them. */
 export const PlaceNameField: FC<PlaceNameFieldProps> = ({ id, name, onChange, onFind }) => {
     const [asked, setAsked] = useState('')
 
     const locale = useLocale()
     const t = useTranslations('memo.map')
-    const { data: places, isError, isFetching, refetch } = useQuery(placeSearchQueryOptions(asked, locale))
-    const canSearch = getPlaceSearchUrl() !== null
+    const maps = useAppleMaps() ?? null
+    const { data: places, isError, isFetching, refetch } = useQuery(placeSearchQueryOptions(maps, asked, locale))
+    const canSearch = maps !== null
     const wanted = name.trim()
 
     const search = () => {

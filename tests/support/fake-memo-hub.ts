@@ -69,6 +69,8 @@ type FakeMemoHubOptions = {
     files?: readonly MemoFile[]
     publications?: readonly Publication[]
     webhooks?: readonly Webhook[]
+    /** What opens the maps of Apple. `null` as long as the hub has none, and `refused` for somebody who is no admin. */
+    mapsToken?: string | null | 'refused'
     /** What was sent to every webhook, the newest first. */
     deliveries?: readonly WebhookDelivery[]
     /** What people say about pages. */
@@ -162,6 +164,7 @@ export const setUpFakeMemoHub = ({
     files: firstFiles = [],
     publications: firstPublications = [],
     webhooks: firstWebhooks = [],
+    mapsToken = null,
     deliveries: firstDeliveries = [],
     threads = [],
     automations: firstAutomations = [],
@@ -754,6 +757,8 @@ export const setUpFakeMemoHub = ({
 
         const queriedId = /^\/api\/memo\/sources\/([^/]+)\/query$/.exec(pathname)?.[1]
         if (queriedId !== undefined) return queryRows(queriedId)
+        if (pathname === '/api/memo/maps/token')
+            return mapsToken === 'refused' ? createErrorResponse(403, 'MEMO_NOT_ALLOWED', 'maps') : createDataResponse({ token: mapsToken })
         if (pathname === '/api/memo/formulas/check') return checkFormula(body)
         const csvId = /^\/api\/memo\/sources\/([^/]+)\/csv$/.exec(pathname)?.[1]
         if (csvId !== undefined) return answerCsv(csvId, method, body)

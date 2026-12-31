@@ -5,14 +5,15 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 
 export type Position = Pick<MemoPlace, 'latitude' | 'longitude'>
 export type MapView = { center: Position; zoom: number }
-type Size = { width: number; height: number }
+export type Size = { width: number; height: number }
 type Point = { x: number; y: number }
 
-export const TILE_PX = 256
-export const MIN_ZOOM = 1
+const TILE_PX = 256
+/** Any farther away the world would be smaller than the map, and the pins would leave their places. */
+export const MIN_ZOOM = 3
 export const MAX_ZOOM = 18
-/** Where a map begins that has nothing to show. */
-export const WHOLE_WORLD: MapView = { center: { latitude: 20, longitude: 0 }, zoom: MIN_ZOOM }
+/** Where a map begins that has nothing to show: Korea and what is around it. */
+export const FIRST_VIEW: MapView = { center: { latitude: 36, longitude: 128 }, zoom: 5 }
 
 /** How far a map goes in for a single place. */
 const CLOSE_ZOOM = 14
@@ -58,7 +59,7 @@ export const zoomMap = (view: MapView, steps: number, anchor: Point = { x: 0, y:
 
 /** The closest look at all of the places at once. */
 export const fitMap = (positions: readonly Position[], { width, height }: Size): MapView => {
-    if (positions.length === 0) return WHOLE_WORLD
+    if (positions.length === 0) return FIRST_VIEW
     const points = positions.map((position) => projectPosition(position, 0))
     const [left, right] = [Math.min(...points.map(({ x }) => x)), Math.max(...points.map(({ x }) => x))]
     const [top, bottom] = [Math.min(...points.map(({ y }) => y)), Math.max(...points.map(({ y }) => y))]
@@ -69,30 +70,14 @@ export const fitMap = (positions: readonly Position[], { width, height }: Size):
     return { center: readPoint({ x: (left + right) / 2, y: (top + bottom) / 2 }, 0), zoom: limit(Math.floor(Math.log2(room)), MIN_ZOOM, CLOSE_ZOOM) }
 }
 
-export type MapTile = { key: string; x: number; y: number; zoom: number; left: number; top: number }
-
-/** The pictures that cover the map, with where they stand from its center. The world goes on to the left and to the right. */
-export const listTiles = ({ center, zoom }: MapView, { width, height }: Size): readonly MapTile[] => {
+/** The part of the world that the map shows. The whole world is 1 wide and 1 high, as Apple counts it. */
+export const getMapRect = ({ center, zoom }: MapView, { width, height }: Size) => {
     const middle = projectPosition(center, zoom)
-    const count = 2 ** zoom
-    const [firstX, lastX] = [Math.floor((middle.x - width / 2) / TILE_PX), Math.floor((middle.x + width / 2) / TILE_PX)]
-    const [firstY, lastY] = [
-        Math.max(0, Math.floor((middle.y - height / 2) / TILE_PX)),
-        Math.min(count - 1, Math.floor((middle.y + height / 2) / TILE_PX)),
-    ]
-    return Array.from({ length: Math.max(0, lastY - firstY + 1) }, (_, row) =>
-        Array.from({ length: lastX - firstX + 1 }, (_, column) => {
-            const [x, y] = [firstX + column, firstY + row]
-            return {
-                key: `${zoom}/${x}/${y}`,
-                x: ((x % count) + count) % count,
-                y,
-                zoom,
-                left: x * TILE_PX - middle.x,
-                top: y * TILE_PX - middle.y,
-            }
-        }),
-    ).flat()
+    const world = getWorldPx(zoom)
+    return {
+        origin: { x: (middle.x - width / 2) / world, y: (middle.y - height / 2) / world },
+        size: { width: width / world, height: height / world },
+    }
 }
 
 /** Where a place stands from the center, on the copy of the world that is the closest. */

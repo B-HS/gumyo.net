@@ -58,7 +58,7 @@ const getOutsideHref = (value: MemoValue | null) => {
     if (text === '' || value === null) return null
     if ('email' in value) return `mailto:${text}`
     if ('phone' in value) return `tel:${text}`
-    if ('place' in value) return createMapHref(value.place.latitude, value.place.longitude)
+    if ('place' in value) return createMapHref(value.place.latitude, value.place.longitude, value.place.name)
     if (!('url' in value)) return null
     return WEB_ADDRESS.test(text) ? text : `https://${text}`
 }

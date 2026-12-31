@@ -212,7 +212,9 @@ test('/지도 로 장소를 고르고 이름을 고친다', async () => {
             }),
         PATIENCE,
     )
-    expect(screen.getByRole('link', { name: '시청, 지도에서 열기' }).getAttribute('href')).toContain('mlat=37.5665')
+    expect(screen.getByRole('link', { name: '시청, 지도에서 열기' }).getAttribute('href')).toBe(
+        'https://maps.apple.com/?ll=37.5665%2C126.978&q=%EC%8B%9C%EC%B2%AD',
+    )
     await press(screen.getByRole('button', { name: '장소 바꾸기' }))
     expect(within(await screen.findByRole('dialog', { name: '장소 고르기' })).getByDisplayValue('시청')).toBeDefined()
 })
