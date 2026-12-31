@@ -3,8 +3,7 @@
 import { Search } from 'lucide-react'
 import type { FC } from 'react'
 import { SidebarNavItem } from '@sharpening/core/components/sidebar'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
-import { cn } from '@sharpening/core/lib/cn'
+import { SidebarTooltip } from '@features/app-shell/sidebar-tooltip'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 
@@ -21,29 +20,19 @@ export const ConsoleCommandTrigger: FC<ConsoleCommandTriggerProps> = ({ shortcut
         onOpen()
     }
 
-    const trigger = (
-        <SidebarNavItem
-            asChild
-            icon={<Search aria-hidden='true' />}
-            trailing={<ShortcutKbd shortcutKey={shortcutKey} />}
-            isCollapsed={isCollapsed}
-            title={undefined}
-            className={cn(
-                'w-full shrink-0 border-b border-sidebar-border text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
-                !isCollapsed && 'ps-3.5 pe-2',
-            )}>
-            <button type='button' aria-haspopup='dialog' onClick={handleClick}>
-                {LABEL}
-            </button>
-        </SidebarNavItem>
-    )
-
-    if (!isCollapsed) return trigger
-
     return (
-        <Tooltip>
-            <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-            <TooltipContent side='right'>{LABEL}</TooltipContent>
-        </Tooltip>
+        <SidebarTooltip label={LABEL}>
+            <SidebarNavItem
+                asChild
+                icon={<Search aria-hidden='true' />}
+                trailing={<ShortcutKbd shortcutKey={shortcutKey} />}
+                isCollapsed={isCollapsed}
+                title={undefined}
+                className='w-full shrink-0 border-b border-sidebar-border pe-2 text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring'>
+                <button type='button' aria-haspopup='dialog' onClick={handleClick}>
+                    {LABEL}
+                </button>
+            </SidebarNavItem>
+        </SidebarTooltip>
     )
 }

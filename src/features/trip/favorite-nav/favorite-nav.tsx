@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useRef } from 'react'
 import { Typography } from '@sharpening/core/components/typography'
+import { cn } from '@sharpening/core/lib/cn'
 import { useFavoriteTrips } from '@entities/trip/trip/trip-favorite.query'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { FavoriteNavItem } from '@features/trip/favorite-nav/favorite-nav-item'
@@ -22,17 +23,18 @@ export const FavoriteNav: FC<FavoriteNavProps> = ({ userId, activePath }) => {
     if (isCollapsed && !hasTrips) return null
 
     return (
-        <section
-            ref={sectionRef}
-            tabIndex={-1}
-            aria-label={isCollapsed ? t('nav.favorites') : undefined}
-            aria-labelledby={isCollapsed ? undefined : titleId}
-            className='flex flex-col pt-3 outline-none'>
-            {isCollapsed ? null : (
-                <Typography asChild variant='micro' className='px-3.5 pb-1 normal-case'>
-                    <h2 id={titleId}>{t('nav.favorites')}</h2>
-                </Typography>
-            )}
+        <section ref={sectionRef} tabIndex={-1} aria-labelledby={titleId} className='flex flex-col pt-3 outline-none'>
+            <Typography
+                asChild
+                variant='micro'
+                className={cn(
+                    'overflow-clip px-4 pb-1 whitespace-nowrap normal-case transition-opacity duration-180 ease-standard',
+                    isCollapsed && 'opacity-0',
+                )}>
+                <h2 id={titleId} aria-hidden={isCollapsed || undefined}>
+                    {t('nav.favorites')}
+                </h2>
+            </Typography>
             {hasTrips ? (
                 <ul className='flex flex-col'>
                     {trips.map((trip) => (
@@ -43,7 +45,7 @@ export const FavoriteNav: FC<FavoriteNavProps> = ({ userId, activePath }) => {
                 </ul>
             ) : null}
             {trips?.length === 0 ? (
-                <Typography variant='muted' className='px-3.5 py-1'>
+                <Typography variant='muted' className='px-4 py-1'>
                     {t('nav.favoritesEmpty')}
                 </Typography>
             ) : null}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps, FC, ReactNode } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { SidebarNav, type SidebarNavItemData } from '@features/app-shell/sidebar-nav'
@@ -29,7 +29,7 @@ const ignore = () => undefined
 const PlainLink: FC<ComponentProps<'a'>> = (props) => <a {...props} />
 
 const inSidebar = (children: ReactNode, isCollapsed: boolean) => (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={0}>
         <AppSidebarContext value={{ isCollapsed, labels: LABELS, openMobile: ignore, closeMobile: ignore }}>{children}</AppSidebarContext>
     </TooltipProvider>
 )
@@ -79,8 +79,18 @@ describe('SidebarNav', () => {
 
         expect(readCurrent()).toEqual([['/boards', 'page']])
         expect(screen.queryByRole('link', { name: '질문' })).toBeNull()
-        expect(screen.queryByText('게시판')).toBeNull()
         expect(screen.getByRole('link', { name: '게시판' }).hasAttribute('title')).toBe(false)
+    })
+
+    test('접었다 펴도 항목은 같은 요소라 초점과 자리가 남는다', async () => {
+        const { rerender } = renderNav('/')
+        const link = screen.getByRole('link', { name: '트립' })
+        const className = link.className
+        await act(async () => link.focus())
+
+        await act(async () => rerender(inSidebar(<SidebarNav label='주 메뉴' items={ITEMS} activePath='/' linkComponent={PlainLink} />, true)))
+        expect(document.activeElement).toBe(link)
+        expect(link.className).toBe(className)
     })
 
     test('접힌 항목은 초점을 받으면 이름을 툴팁으로 보인다', async () => {
@@ -88,6 +98,28 @@ describe('SidebarNav', () => {
         await act(async () => screen.getByRole('link', { name: '트립' }).focus())
 
         expect(screen.getByRole('tooltip').textContent).toBe('트립')
+    })
+
+    test('마우스가 이미 떠난 항목의 툴팁은 접어도 나오지 않는다', async () => {
+        const nav = <SidebarNav label='주 메뉴' items={ITEMS} activePath='/' linkComponent={PlainLink} />
+        const { rerender } = render(inSidebar(nav, true))
+        const link = screen.getByRole('link', { name: '트립' })
+        const hover = () =>
+            act(async () => {
+                fireEvent.pointerMove(link, { pointerType: 'mouse' })
+                await new Promise((resolve) => setTimeout(resolve, 1))
+            })
+        const leave = () => act(async () => void fireEvent.pointerLeave(link, { pointerType: 'mouse' }))
+
+        await hover()
+        expect(screen.getByRole('tooltip').textContent).toBe('트립')
+
+        await act(async () => rerender(inSidebar(nav, false)))
+        await leave()
+        await hover()
+        await leave()
+        await act(async () => rerender(inSidebar(nav, true)))
+        expect(screen.queryByRole('tooltip')).toBeNull()
     })
 })
 

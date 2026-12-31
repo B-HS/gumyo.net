@@ -20,7 +20,7 @@ export const FolderTreeHome: FC<FolderTreeHomeProps> = ({ isCurrent, canDrop, on
             asChild
             isActive={isCurrent}
             icon={<House aria-hidden='true' />}
-            className={cn('h-full min-w-0 flex-1 gap-2', isOver && 'bg-sidebar-accent ring-1 ring-signal ring-inset')}>
+            className={cn('h-full min-w-0 flex-1 gap-2 px-3', isOver && 'bg-sidebar-accent ring-1 ring-signal ring-inset')}>
             <button ref={setNodeRef} type='button' onClick={onOpen} data-drive-place='tree' data-drive-item-id={DRIVE_ROOT_FOLDER_ID}>
                 {t('ui.home')}
             </button>

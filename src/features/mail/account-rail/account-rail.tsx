@@ -12,6 +12,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxAccount, MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { countUnread, FOLDER_ICON, getFolderDisplayType, getNavigableFolders } from '@features/mail/folder-label/folder-label'
 import { useFolderName } from '@features/mail/folder-label/use-folder-name'
+import { SIDEBAR_RAIL_WIDTH_CLASS } from '@features/app-shell/sidebar-cell-class.constant'
 import { Link } from '@shared/mail/i18n/navigation'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { UserAvatar } from '@shared/ui/user-avatar'
@@ -91,7 +92,7 @@ export const AccountRail: FC<AccountRailProps> = ({
         return (
             <LoadingRegion label={t('common.loading')}>
                 {SKELETON_ACCOUNT_KEYS.map((accountKey) => (
-                    <div key={accountKey} className='flex h-9 items-center justify-center'>
+                    <div key={accountKey} className={cn('flex h-9 items-center justify-center', SIDEBAR_RAIL_WIDTH_CLASS)}>
                         <Skeleton className='size-6' />
                     </div>
                 ))}
@@ -101,7 +102,7 @@ export const AccountRail: FC<AccountRailProps> = ({
 
     if (isError) {
         return (
-            <div role='alert' className='flex justify-center py-2'>
+            <div role='alert' className={cn('flex justify-center py-2', SIDEBAR_RAIL_WIDTH_CLASS)}>
                 <span className='sr-only'>{t('mail.accountsLoadError')}</span>
                 <Button
                     variant='ghost'
@@ -119,7 +120,7 @@ export const AccountRail: FC<AccountRailProps> = ({
 
     if (accounts.length === 0) {
         return (
-            <div className='flex justify-center py-2'>
+            <div className={cn('flex justify-center py-2', SIDEBAR_RAIL_WIDTH_CLASS)}>
                 <Button variant='ghost' size='icon-sm' asChild>
                     <Link href='/mail/settings' aria-label={t('mail.addAccount')} title={t('mail.addAccount')}>
                         <Plus aria-hidden='true' />
@@ -145,17 +146,19 @@ export const AccountRail: FC<AccountRailProps> = ({
                             aria-current={isCurrent ? 'true' : undefined}
                             onClick={() => onAccountSwitch(account.id)}
                             className={cn(
-                                'relative flex h-9 w-full items-center justify-center transition-colors focus-visible:-outline-offset-1',
+                                'flex h-9 w-full items-center transition-colors focus-visible:-outline-offset-1',
                                 isCurrent ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent/70',
                             )}>
-                            <UserAvatar name={account.displayName ?? account.email} avatarUrl={null} size={24} />
-                            {unreadCount > 0 && (
-                                <span
-                                    aria-hidden='true'
-                                    className='absolute inset-e-1 top-0.5 rounded-[var(--sp-radius-control)] bg-foreground px-0.5 py-px font-mono text-3xs leading-none tabular-nums text-background'>
-                                    {formatUnreadBadge(unreadCount)}
-                                </span>
-                            )}
+                            <span className={cn('relative flex h-full items-center justify-center', SIDEBAR_RAIL_WIDTH_CLASS)}>
+                                <UserAvatar name={account.displayName ?? account.email} avatarUrl={null} size={24} />
+                                {unreadCount > 0 && (
+                                    <span
+                                        aria-hidden='true'
+                                        className='absolute inset-e-1 top-0.5 rounded-[var(--sp-radius-control)] bg-foreground px-0.5 py-px font-mono text-3xs leading-none tabular-nums text-background'>
+                                        {formatUnreadBadge(unreadCount)}
+                                    </span>
+                                )}
+                            </span>
                         </button>
                     )
                 })}
