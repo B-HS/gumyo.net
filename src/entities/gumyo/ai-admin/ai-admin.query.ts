@@ -1,8 +1,8 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { AiSwitchStatus } from '@entities/ai/ai.type'
-import { deleteAiConnection, getAiConnections, getAiPrompts, getAiSessions, switchAiConnection } from '@entities/gumyo/ai-admin/ai-admin.api'
-import type { AiConnectionListQuery, AiPromptListQuery, AiSessionListQuery } from '@entities/gumyo/ai-admin/ai-admin.schema'
+import { deleteAiConnection, getAiConnections, getAiSessions, switchAiConnection } from '@entities/gumyo/ai-admin/ai-admin.api'
+import type { AiConnectionListQuery, AiSessionListQuery } from '@entities/gumyo/ai-admin/ai-admin.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
@@ -25,13 +25,6 @@ export const aiSessionListQueryOptions = (query: AiSessionListQuery, request?: H
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.AI_SESSIONS.LIST(query),
         queryFn: () => getAiSessions(query, request),
-    })
-
-/** @param request - the server passes `fetchAsViewer` to fill the first screen */
-export const aiPromptListQueryOptions = (query: AiPromptListQuery, request?: HubRequest) =>
-    queryOptions({
-        queryKey: CONSOLE_QUERY_KEY.AI_PROMPTS.LIST(query),
-        queryFn: () => getAiPrompts(query, request),
     })
 
 const useInvalidateConnections = () => {
