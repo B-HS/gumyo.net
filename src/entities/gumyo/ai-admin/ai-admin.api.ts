@@ -2,8 +2,6 @@ import type { AiSwitchStatus } from '@entities/ai/ai.type'
 import {
     type AiConnectionListQuery,
     aiConnectionSchema,
-    type AiPromptListQuery,
-    aiPromptSchema,
     type AiSessionListQuery,
     adminAiSessionSchema,
 } from '@entities/gumyo/ai-admin/ai-admin.schema'
@@ -16,7 +14,6 @@ const CONNECTIONS_PATH = `${AI_ADMIN_PATH}/providers`
 
 const connectionPageApiSchema = createApiPageSchema(aiConnectionSchema)
 const sessionPageApiSchema = createApiPageSchema(adminAiSessionSchema)
-const promptPageApiSchema = createApiPageSchema(aiPromptSchema)
 const connectionApiSchema = createApiDataSchema(aiConnectionSchema)
 
 const createConnectionUrl = (id: number) => createHubUrl(`${CONNECTIONS_PATH}/${entityIdSchema.parse(id)}`)
@@ -26,9 +23,6 @@ export const getAiConnections = (query: AiConnectionListQuery, request: HubReque
 
 export const getAiSessions = (query: AiSessionListQuery, request: HubRequest = fetchHub) =>
     request(`${AI_ADMIN_PATH}/sessions`, sessionPageApiSchema, query)
-
-export const getAiPrompts = (query: AiPromptListQuery, request: HubRequest = fetchHub) =>
-    request(`${AI_ADMIN_PATH}/prompts`, promptPageApiSchema, query)
 
 export const switchAiConnection = async (id: number, status: AiSwitchStatus) =>
     clientFetch(createConnectionUrl(id), connectionApiSchema, { method: 'PATCH', body: { status } })

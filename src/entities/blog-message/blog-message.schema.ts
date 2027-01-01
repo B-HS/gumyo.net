@@ -52,19 +52,13 @@ const messageUserSchema = z.object({ userId: z.string(), userName: z.string().nu
 
 const adminMessageRecordSchema = messageRecordSchema.omit({ images: true, user: true }).extend({
     ...messageUserSchema.shape,
-    likeCount: countSchema,
-    bookmarkCount: countSchema,
     imageCount: countSchema,
 })
 
 export type AdminMessageRecord = z.infer<typeof adminMessageRecordSchema>
 
-const messageReactionSchema = messageUserSchema.extend({ createdAt: isoDateStringSchema })
-
 const adminMessageDetailSchema = adminMessageRecordSchema.extend({
     images: z.array(messageImageSchema),
-    likes: z.array(messageReactionSchema),
-    bookmarks: z.array(messageReactionSchema),
     original: messageUserSchema
         .omit({ userEmail: true })
         .extend({ id: z.string(), body: z.string(), createdAt: isoDateStringSchema, deletedAt: isoDateStringSchema.nullable() })

@@ -44,7 +44,6 @@
 | 새 주소 | 권한 | 달라진 옛 주소 |
 | --- | --- | --- |
 | `/admin` | `dashboard:read` | 같음 |
-| `/admin/ai/prompts` | `ai:read` | 같음 |
 | `/admin/ai/providers` | `ai:read` | 같음 |
 | `/admin/ai/sessions` | `ai:read` | 같음 |
 | `/admin/api-tokens` | `api-token:read` | `/admin/api/tokens` |
@@ -72,7 +71,6 @@
 | `/admin/mail/uploads` | `mail:read` | 같음 |
 | `/admin/messages` | `message:read` | 같음 |
 | `/admin/messages/[messageId]` | `message:read` | 같음 |
-| `/admin/messages/follows` | `message:read` | 같음 |
 | `/admin/metrics/devices` | `metrics:read` | 없음(새 화면) |
 | `/admin/metrics/logs` | `metrics:read` | 없음(새 화면) |
 | `/admin/metrics/tokens` | `metrics:read` | 같음 |

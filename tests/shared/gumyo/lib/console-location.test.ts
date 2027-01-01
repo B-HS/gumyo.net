@@ -11,7 +11,6 @@ describe('findConsoleLocation', () => {
         ['/admin', '현황', '/admin'],
         ['/admin/users/user-1', '사용자', '/admin/users'],
         ['/admin/sessions', '사용자', '/admin/sessions'],
-        ['/admin/messages/follows', '메시지', '/admin/messages/follows'],
         ['/admin/messages/12', '메시지', '/admin/messages'],
         ['/admin/logs/requests/7', '로그', '/admin/logs/requests'],
         ['/admin/metrics/tokens', '로그', '/admin/metrics/tokens'],
