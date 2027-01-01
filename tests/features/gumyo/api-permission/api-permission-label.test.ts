@@ -4,6 +4,7 @@ import { describeApiPermission, summarizeApiPermissions } from '@features/gumyo/
 test('권한을 우리말로 부르고, 모두의 것을 다루는 권한은 따로 표시한다', () => {
     expect(describeApiPermission('own:mail:send')).toBe('메일 보내기')
     expect(describeApiPermission('all:post:write')).toBe('[관리] 글 쓰기')
+    expect(describeApiPermission('all:memo:release')).toBe('[관리] 메모 앱 올리기')
 })
 
 test('화면이 모르는 이름은 hub 가 준 대로 보인다', () => {

@@ -3,6 +3,7 @@
 import type { FC } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import type { JapaneseResumeSummary } from '@entities/japanese-resume/japanese-resume.schema'
+import { SidebarFold } from '@features/app-shell/sidebar-fold'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { DOCUMENT_FILTERS, type DocumentFilter } from '@features/rirekisyo/document-list/document-filter'
 import { DocumentRow } from '@features/rirekisyo/document-list/document-row'
@@ -47,28 +48,28 @@ export const DocumentList: FC<DocumentListProps> = ({ filter, documents, hasFail
         </ul>
     )
 
-    if (isCollapsed) return <nav aria-label={listLabel}>{rows}</nav>
-
     return (
         <Tabs asChild value={filter} onValueChange={handleFilterChange}>
             <nav aria-label={listLabel}>
-                <TabsList variant='fitted' aria-label={filterLabel} className='shrink-0 border-sidebar-border'>
-                    {DOCUMENT_FILTERS.map((value) => (
-                        <TabsTrigger key={value} value={value} className='border-sidebar-border px-2'>
-                            {FILTER_LABEL[value]}
-                        </TabsTrigger>
-                    ))}
-                </TabsList>
+                <SidebarFold isFolded={isCollapsed}>
+                    <TabsList variant='fitted' aria-label={filterLabel} className='shrink-0 border-sidebar-border'>
+                        {DOCUMENT_FILTERS.map((value) => (
+                            <TabsTrigger key={value} value={value} className='border-sidebar-border px-2'>
+                                {FILTER_LABEL[value]}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </SidebarFold>
                 <TabsContent value={filter} tabIndex={-1}>
-                    {documents === undefined && !hasFailed ? (
+                    {!isCollapsed && documents === undefined && !hasFailed ? (
                         <p role='status' className='px-3 py-2.5 text-xs text-muted-foreground'>
                             {loading}
                         </p>
                     ) : null}
-                    {documents === undefined && hasFailed ? (
+                    {!isCollapsed && documents === undefined && hasFailed ? (
                         <LoadError title={loadFailed} retryLabel={retry} isRetrying={isRetrying} onRetry={onRetry} />
                     ) : null}
-                    {documents?.length === 0 ? <p className='px-3 py-2.5 text-xs text-muted-foreground'>{empty}</p> : null}
+                    {!isCollapsed && documents?.length === 0 ? <p className='px-3 py-2.5 text-xs text-muted-foreground'>{empty}</p> : null}
                     {documents !== undefined && documents.length > 0 ? rows : null}
                 </TabsContent>
             </nav>

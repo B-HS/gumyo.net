@@ -49,10 +49,7 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
         {
             label: '메시지',
             Icon: MessageSquare,
-            tabs: [
-                { label: '메시지', href: '/admin/messages', permission: 'message:read' },
-                { label: '팔로우', href: '/admin/messages/follows', permission: 'message:read' },
-            ],
+            tabs: [{ label: '메시지', href: '/admin/messages', permission: 'message:read' }],
         },
         {
             label: '메일',
@@ -93,7 +90,6 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
             tabs: [
                 { label: '연결', href: '/admin/ai/providers', permission: 'ai:read' },
                 { label: '대화', href: '/admin/ai/sessions', permission: 'ai:read' },
-                { label: '프롬프트', href: '/admin/ai/prompts', permission: 'ai:read' },
             ],
         },
         {

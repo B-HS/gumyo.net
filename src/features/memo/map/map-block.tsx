@@ -22,18 +22,18 @@ export const MapBlock: FC<MapBlockProps> = ({ node: { attrs }, editor, getPos, u
     const place = readMapPlace(attrs)
     const isOpen = draft !== null
 
-    const open = () => setDraft(createPlaceDraft(place === null ? null : { name: place.name, address: '', ...place.position }))
+    const open = () => setDraft(createPlaceDraft(place === null ? null : { name: place.name, address: '', ...place.spot }))
 
     /** A map without a place shows nothing, so it goes again. */
     const close = () => {
         setDraft(null)
-        const position = draft?.position ?? null
-        if (position === null) {
+        const spot = draft?.spot ?? null
+        if (spot === null) {
             if (place === null) deleteNode()
             return
         }
-        const name = draft?.name.trim() ?? ''
-        updateAttributes({ ...position, name: name === '' ? null : name })
+        const name = draft?.name.trim() || draft?.askedName || null
+        updateAttributes({ latitude: null, longitude: null, placeId: null, ...spot, name })
     }
 
     const renderForm = (trigger: 'choose' | 'edit') => (

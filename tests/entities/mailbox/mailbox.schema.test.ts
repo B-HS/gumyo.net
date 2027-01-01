@@ -56,6 +56,17 @@ describe('메일', () => {
     })
 })
 
+test('보관함 저장을 모르는 hub 의 응답은 꺼진 것으로, 저장되지 않은 것으로 본다', () => {
+    const account = { ...createMailboxAccount(), savesAttachments: undefined }
+    const detail = {
+        ...createMailboxMessageDetail(),
+        attachments: [{ ...createMailboxAttachment(), assetId: undefined, assetFolderId: undefined }],
+    }
+
+    expect(mailboxAccountSchema.parse(account).savesAttachments).toBe(false)
+    expect(mailboxMessageDetailSchema.parse(detail).attachments).toEqual([createMailboxAttachment()])
+})
+
 test('모르는 폴더 종류는 custom, 모르는 메일 회사는 imap 으로 본다', () => {
     expect(mailboxFolderSchema.parse({ ...createMailboxFolder(), type: 'outbox' }).type).toBe('custom')
     expect(mailboxAccountSchema.parse({ ...createMailboxAccount(), provider: 'other', lastSyncStatus: 'running' })).toMatchObject({

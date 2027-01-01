@@ -196,7 +196,7 @@ const PlaceEditor: FC<ValueEditorProps> = ({ property: { name }, value, onSave, 
     const [draft, setDraft] = useState(() => createPlaceDraft(place))
     const t = useTranslations('memo')
 
-    const isEmpty = draft.position === null && draft.name.trim() === ''
+    const isEmpty = draft.spot === null && draft.name.trim() === ''
     const finish = () => {
         const next = readPlaceDraft(draft)
         if (next !== null && JSON.stringify(next) !== JSON.stringify(place)) onSave({ place: next })
@@ -222,7 +222,7 @@ const PlaceEditor: FC<ValueEditorProps> = ({ property: { name }, value, onSave, 
                 <ScrollFrame contentClassName='flex flex-col gap-3 p-3'>
                     <PlaceFields draft={draft} onChange={setDraft} />
                     <div className='flex justify-end gap-2'>
-                        {draft.position === null ? null : (
+                        {draft.spot === null ? null : (
                             <Button type='button' variant='outline' size='sm' onClick={() => setDraft(createPlaceDraft(null))}>
                                 {t('map.clear')}
                             </Button>

@@ -59,6 +59,15 @@
         "allMemos": "모든 메모",
         "allTags": "모든 태그",
         "appDescription": "메모, 폴더, 체크리스트를 한 곳에 두는 메모장",
+        "appLogin": {
+            "title": "메모 앱에 로그인",
+            "description": "이 브라우저에서 쓰는 계정으로 메모 앱에 들어갑니다.",
+            "hint": "메모 앱을 이 계정으로 엽니다. 다른 계정을 쓰려면 로그아웃하고 다시 로그인하세요.",
+            "open": "메모 앱 열기",
+            "failed": "앱을 열 코드를 받지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+            "brokenTitle": "앱에서 다시 시작하세요",
+            "brokenDescription": "앱이 보낸 값이 주소에 없습니다. 메모 앱에서 로그인을 다시 누르세요."
+        },
         "archive": "보관",
         "archiveEmptyDescription": "지우지 않고 목록에서만 치울 메모와 폴더를 보관하세요.",
         "archiveEmptyTitle": "보관한 것이 없습니다",
@@ -2246,7 +2255,8 @@
             "choose": "지도에서 자리 고르기",
             "name": "이름",
             "search": "찾기",
-            "searchHint": "찾기를 누르면 쓴 이름을 OpenStreetMap에 보내 찾습니다.",
+            "searchHint": "찾기를 누르면 쓴 이름을 Apple 지도에 보내 찾습니다.",
+            "unavailable": "지도를 열 수 없습니다",
             "searchFailed": "찾지 못했습니다. 잠시 뒤에 다시 눌러 주세요.",
             "found": "찾은 곳",
             "foundNothing": "찾은 곳이 없습니다. 다른 이름으로 찾거나 지도를 눌러 주세요.",
@@ -2263,7 +2273,10 @@
             "without": "장소가 없는 행 {count}개는 지도에 없습니다.",
             "choosePlace": "장소 고르기",
             "edit": "장소 바꾸기",
-            "openNamed": "{name}, 지도에서 열기"
+            "openNamed": "{name}, 지도에서 열기",
+            "foundHint": "이름은 쓴 대로 두고, 이 내용은 볼 때마다 Apple 지도에서 가져옵니다.",
+            "lost": "이 장소를 Apple 지도에서 가져오지 못했습니다.",
+            "lostRows": "Apple 지도에서 장소를 가져오지 못한 행 {count}개는 지도에 없습니다."
         },
         "feed": {
             "open": "이어서 읽기",
@@ -3098,6 +3111,7 @@
                 "ai": "AI",
                 "transfer": "가져오기와 내보내기",
                 "webhooks": "웹훅",
+                "app": "앱 설치",
                 "developer": "개발자",
                 "connect": "다른 AI에서 메모 쓰기"
             },
@@ -3111,6 +3125,7 @@
                 "ai": "답을 쓰는 AI와 메모를 찾는 방법",
                 "transfer": "Notion, Evernote, Markdown 파일과 ZIP",
                 "webhooks": "메모가 바뀌면 다른 서비스에 알리기",
+                "app": "iPhone과 Mac의 앱",
                 "developer": "API로 프로그램을 만들 때",
                 "connect": "Claude Code, Codex 같은 앱에 메모 잇기"
             },
@@ -3183,6 +3198,16 @@
             "label": "앱의 도구",
             "inbox": "알림",
             "inboxUnread": "알림, 읽지 않음 {count}개"
+        },
+        "appInstall": {
+            "description": "스토어에 올리지 않은 앱이라 여기서 받습니다. iPhone은 개발자 계정에 등록한 기기에만 설치됩니다.",
+            "none": "아직 올린 앱이 없습니다",
+            "install": "설치",
+            "download": "내려받기",
+            "onPhone": "iPhone의 Safari에서 이 화면을 열면 설치할 수 있습니다",
+            "forbidden": "관리자만 앱을 설치할 수 있습니다.",
+            "loadFailed": "앱을 불러오지 못했습니다",
+            "failed": "앱을 받지 못했습니다. 다시 시도하세요."
         }
     }
 }

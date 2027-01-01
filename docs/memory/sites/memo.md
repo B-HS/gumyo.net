@@ -283,6 +283,10 @@
 
 ![이름으로 장소 찾기. 찾은 곳은 만든 것이다](../images/2026-12-31-memo-place-search.jpg)
 
+![찾아서 고른 장소. 찾은 곳은 만든 것이고 지도 그림은 비워 두었다](../images/2026-12-31-memo-found-place.jpg)
+
+![Apple 지도의 핀과, 지도를 쓸 수 없을 때. 지도 그림은 비워 두었다](../images/2026-12-31-memo-apple-map.jpg)
+
 ![피드](../images/2026-12-29-memo-feed.jpg)
 
 ![휴대전화의 피드](../images/2026-12-29-memo-feed-phone.jpg)
@@ -403,13 +407,14 @@
 | 메모와 그 댓글 하나 | `/app/p/<id>?in=<목록>&thread=<대화의 id>` |
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
-| 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
+| 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `app`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
 | 받은 알림. 처음 화면 위에 알림 상자가 열린다. 닫으면 `/app` 이 된다 | `/app/inbox` |
 | 웹훅 하나와 보낸 기록 | `/app/settings/webhooks/<id>` |
 | 질문하기 | `/app/ask`, `/app/ask/<id>` |
 | 편집 이력. 값이 비면 이력만, `now` 면 지금 문서, 시점의 id 면 그 시점이다 | `/app/p/<id>?in=<목록>&history=<시점>` |
 
 - `/` 는 `/app` 으로 보낸다. 소개 화면은 없다. 그래서 로그인 화면에도 돌아가기가 없다.
+- `/login/app` 은 macOS 와 iOS 앱이 여는 로그인 화면이다. 앱은 `challenge`(앱만 아는 값의 SHA-256)와 고른 `provider` 를 붙여 시스템 브라우저로 연다. 로그인하지 않았으면 고른 계정으로 바로 시작한다. 로그인되어 있으면 어느 계정인지 보이고, 버튼을 누른 뒤에만 hub 에서 60초짜리 코드를 받아 `gumyomemo://login?code=` 를 연다. 버튼 없이 열면 다른 사이트의 링크가 몰래 앱을 로그인시킬 수 있다.
 - `/app/p/<id>` 의 모양을 바꾸지 않는다. hub 가 본문에서 이 모양을 찾아 백링크를 만든다. 언어를 주소에 붙이지 않고 쿠키로 정하는 까닭도 이것이다.
 - `/app` 아래의 이동은 `openHref` 와 `MemoLink` 가 `history.pushState` 로 한다. 서버에 묻지 않으므로 연결이 없어도 움직인다. `next/link` 로 바꾸면 끊긴 동안 목록이 열리지 않는다.
 - 1단계가 끝날 때까지 관리자에게만 연다. 다른 사람에게는 준비 중이라는 화면이 나온다. hub 의 API 는 누구에게나 자기 메모만 주므로 화면만 막는다.
@@ -745,14 +750,14 @@ AI 로 속성 채우기
 
 ## 수식, 코드, 다이어그램, 넣은 화면, 지도
 
-`src/features/memo/math`, `code`, `embed`, `map` 에 있다. 본문의 구조는 hub 의 버전 3 이다(`BODY_SCHEMA_VERSION`). 버전 2 를 아는 화면이 버전 3 의 메모를 고치면 hub 가 `MEMO_CLIENT_OUTDATED` 를 답하고, 앱은 읽기만 하며 새로 고치라고 한다.
+`src/features/memo/math`, `code`, `embed`, `map` 에 있다. 본문의 구조는 hub 의 버전 4 다(`BODY_SCHEMA_VERSION`). 버전 4 는 지도 블록의 `placeId` 다. 낮은 버전을 아는 화면이 그보다 높은 버전의 메모를 고치면 hub 가 `MEMO_CLIENT_OUTDATED` 를 답하고, 앱은 읽기만 하며 새로 고치라고 한다.
 
 - 내용을 물어야 하는 블록(수식, 임베드, 지도)은 `insertUnfinished` 로 넣는다. 넣은 사람의 화면에서만 칸이 저절로 열린다. 비워 둔 채 닫으면 블록이 사라진다. 고른 블록(`NodeSelection`)인지로 열지 않는다. 브라우저가 선택을 다시 알리면 칸이 닫히기 때문이다.
 - 수식은 KaTeX 다. 주소와 그림을 넣는 명령은 막는다(`trust: false`). 틀린 수식은 쓴 글자가 색으로 나온다. 줄 안의 수식은 `$$x$$` 로 쓴다. 달러 하나는 돈의 표시와 구별할 수 없어 쓰지 않는다.
 - 코드의 색은 본문을 바꾸지 않는 장식이다. 언어가 있는 코드가 처음 나올 때 `highlight-code` 를 받고, 바뀐 블록만 다시 읽는다. 2만 자가 넘으면 색을 넣지 않는다. 색은 `memo-body.css` 가 글자색과 같은 방법으로 정한다.
 - `mermaid` 코드는 그림으로 그린다. 파일 하나(2.6MB)로 된 배포본을 처음 그릴 때 받는다. 나눈 배포본은 조각이 수백 개라 서비스 워커의 목록이 커진다. 이 파일은 `leftOutMark` 로 목록에서 빼므로, 한 번도 그리지 않은 기기에서 연결이 없으면 코드만 보인다. 색은 `.memo-diagram` 의 CSS 변수로 준다.
 - 임베드는 `createEmbedSource` 가 아는 곳(YouTube, Vimeo, Google Maps, Figma, Spotify, CodePen)만 펼친다. 주소를 그대로 `iframe` 에 넣지 않고 정해 둔 모양으로 다시 만든다. 곳을 더하면 `EMBED_ORIGINS` 에도 더해야 CSP 가 받는다. YouTube 는 쿠키를 두지 않는 주소를 쓴다. Gist 는 스크립트로만 펼칠 수 있어 북마크로 둔다.
-- 지도 블록은 데이터베이스의 지도와 같은 `MapCanvas` 를 쓴다. 장소를 찾는 서비스에 묻지 않고, 지도를 누르거나 지도 앱의 주소를 붙인다.
+- 지도 블록은 데이터베이스의 지도와 같은 `MapCanvas` 와 장소 칸을 쓴다.
 - 글의 방향은 보통 글자를 보고 정한다(`unicode-bidi: plaintext`). 글 꾸미기에서 고르면 `dir` 에 남는다. 오른쪽 정렬은 방향과 관계없이 오른쪽이다.
 - 배포한 메모에서는 수식과 코드의 색을 서버가 그린다. 다이어그램과 지도만 브라우저가 그린다.
 
@@ -1083,12 +1088,20 @@ AI 로 속성 채우기
 
 `entities/memo/database/map.ts`(투영, 맞추기, 모으기, 자리 읽기), `features/memo/map`, `widgets/memo/database-pane/database-map.client.tsx`, `database-feed.client.tsx`
 
-- 지도 라이브러리를 쓰지 않고 그림 조각을 직접 놓는다. 그림은 OpenStreetMap 에서 받고, 지도가 화면에 보일 때만 받는다. 어느 곳을 보는지는 그 서비스가 안다. CSP 의 `img-src` 에 `MAP_TILE_ORIGIN` 이 있고, 오른쪽 아래의 출처 표시는 그 서비스의 조건이라 지우지 않는다.
-- 그림은 회색으로 보이고 어두운 화면에서는 뒤집는다. 색은 핀의 것이다.
+- 지도와 장소 찾기는 Apple 지도(MapKit JS 6)다. 2026-12-31 에 사용자가 정했다. **위치를 쓰는 기능은 admin 만 쓴다.** 한국에서 위치 서비스를 하려면 사업자가 있어야 해서다.
+- hub 의 `GET /api/memo/maps/token` 이 admin 에게만 토큰을 준다. 토큰이 `null` 이거나 거절되면 지도 자리에 "지도를 열 수 없습니다" 가 나오고 찾기 단추가 없다. 토큰은 Apple 개발자 사이트에서 `memo.gumyo.net` 에 묶어 만든 것이고 hub 의 env 에만 있다. 이 레포에는 관련 값이 없다.
+- `entities/memo/maps/load-apple-maps.ts` 가 스크립트를 한 번만 부른다. 지도가 화면에 보이거나 장소 창을 열 때 처음 부른다. 새 패키지 대신 쓰는 부분의 타입만 `apple-maps.type.ts` 에 적었다.
+- Apple 은 그림만 그린다(`apple-map-layer.tsx`). 움직임, 핀, 모으기는 앱의 것이고, 보이는 부분을 `getMapRect` 로 맞춘다. 돌리기를 끄고 가장 멀리 가는 단계를 3 으로 막은 것은 핀이 어긋나지 않게 하기 위해서다. Apple 의 표시와 약관 링크는 조건이라 가리지 않는다.
+- memo 의 CSP 에 `https://*.apple-mapkit.com`, `blob:`, `'wasm-unsafe-eval'` 이 있다. Apple 의 문서가 적은 것이다.
+- 로그인하지 않은 사람이 보는 곳에는 지도가 없다. 배포한 메모는 장소의 이름과 Apple 지도로 가는 링크만 보인다. 양식은 장소를 묻지 않는다.
+- 찾아서 고른 장소는 **장소 번호(`placeId`)와 사용자가 쓴 이름만** 저장한다. Apple 의 개발자 계약(Attachment 6, 2.5)이 받은 이름, 주소, 좌표를 오래 두지 못하게 하고 번호만 예외로 둔다(Apple 문서 "Identifying unique locations with Place IDs"). 나머지는 `useFoundPlaces` 가 볼 때마다 다시 묻고 메모리에만 둔다. 지도를 누르거나 좌표를 붙인 자리는 사용자의 것이라 그대로 저장한다.
+- 장소 값은 `{ name, placeId }` 이거나 `{ name, address, latitude, longitude }` 다. 지도 블록도 같고, 번호가 있으면 `latitude` 와 `longitude` 가 `null` 이다. 예전 값에는 번호가 없고 그대로 쓴다. Apple 이 번호를 주지 않은 곳은 저장할 수 없어 찾은 곳에 보이지 않는다.
+- 지도 말고 찾기나 번호로 묻는 요청은 팀 전체로 하루 25,000번까지 무료다.
+- 지도는 Apple 의 옅은 색(`mutedStandard`)이고 화면의 밝고 어두움을 따른다. 진한 색은 핀의 것이다.
 - 처음에는 모든 자리가 보이게 맞춘다. 끌기, 두 손가락, 휠, 방향키, `+` 와 `-` 로 움직인다. 메모 안에 끼운 지도는 글을 내리는 것을 막지 않도록 Ctrl 이나 Command 를 누른 휠에만 움직인다.
 - 이름표가 겹칠 만큼 가까운 행은 하나로 모으고, 누르면 가까이 가거나 행을 고른다. 장소가 없는 행의 수는 아래에 적는다.
 - 장소는 지도를 누르거나 위도와 경도, 지도 서비스의 긴 주소를 붙여 넣어 적는다. 지금 있는 곳도 쓰지 않는다. 모든 사이트가 `geolocation` 을 막아 두었다.
-- 이름으로 찾기는 꺼 두었다. 2026-12-31 에 사용자가 Apple 지도로 바꾸기로 했다. 그때까지 `NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL` 을 넣지 않는다. 지금 코드는 Nominatim 의 답을 읽는다.
+- 이름으로 찾기는 "찾기" 를 누르거나 Enter 를 칠 때만 묻는다. 지금 있는 곳은 보내지 않는다. 같은 이름은 다시 묻지 않는다.
 - 값은 창을 닫을 때 한 번 저장한다. 이름이 비면 주소, 그것도 비면 위도와 경도를 이름으로 쓴다. hub 가 빈 이름을 받지 않는다.
 - 피드는 행의 본문을 이어 보인다. 본문은 화면에 들어온 것만 `GET /pages/{id}/blocks` 로 받고, 앞의 24블록까지만 보인다. 편집기를 열지 않는다. 잠긴 메모와 연결이 없을 때는 그렇다고 적는다.
 - 끌기와 두 손가락, 실제 지도 그림은 실제 브라우저에서 확인하지 못했다.

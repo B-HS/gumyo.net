@@ -27,7 +27,7 @@ const PAGE = {
     prev: null,
     next: 2,
 }
-const ADMIN_MESSAGE = { ...MESSAGE, userName: null, userEmail: null, likeCount: 1, bookmarkCount: 0, imageCount: 1 }
+const ADMIN_MESSAGE = { ...MESSAGE, userName: null, userEmail: null, imageCount: 1 }
 const ORIGINAL = { id: 'message-0', userId: 'user-3', userName: '이영희', body: '원글', createdAt: TIMESTAMP, deletedAt: null }
 
 describe('공개 로그', () => {
@@ -94,9 +94,8 @@ describe('관리자의 로그', () => {
         ['원글이 영구히 지워진 답글', { replyToId: 'message-0' }, null],
         ['다시 올린 메시지', { retweetOfId: 'message-0' }, ORIGINAL],
         ['원글이 없는 글', {}, null],
-    ])('상세는 반응과 원글을 함께 받는다: %s', async (_name, reference, original) => {
-        const reaction = { userId: 'user-2', userName: '김철수', userEmail: 'kim@example.com', createdAt: TIMESTAMP }
-        const detail = { ...ADMIN_MESSAGE, ...reference, images: [IMAGE], likes: [reaction], bookmarks: [], original }
+    ])('상세는 그림과 원글을 함께 받는다: %s', async (_name, reference, original) => {
+        const detail = { ...ADMIN_MESSAGE, ...reference, images: [IMAGE], original }
         hub.answer(detail)
 
         expect(await getAdminMessage(MESSAGE_ID)).toEqual(detail)

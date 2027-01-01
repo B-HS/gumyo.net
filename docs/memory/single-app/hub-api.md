@@ -56,7 +56,7 @@
 개인정보와 캐시:
 
 - 로그인 쿠키가 있는 요청, 쿠키를 주는 응답, 관리 경로의 응답은 `private, no-store` 다. 그림과 ICS 처럼 스스로 값을 정한 응답은 그대로다.
-- 요청 기록의 `userEmail` 과 `userAgent`, 팔로우 목록의 두 이메일은 요청한 사람에게 `user:get` 이 있을 때만 채운다. 없으면 `null` 이다.
+- 요청 기록의 `userEmail` 과 `userAgent` 는 요청한 사람에게 `user:get` 이 있을 때만 채운다. 없으면 `null` 이다.
 
 출처:
 
@@ -421,14 +421,6 @@
 - 출력: `{ messagesDeleted, imagesDeleted }`
 - 저장소에서 지우지 못한 그림은 다음 실행에서 다시 지우지 않는다. `GET /api/blog/admin/images?usage=unused` 에 나오므로 관리 화면에서 지운다.
 
-### 팔로우 목록
-
-- 주소: `GET /api/blog/admin/follows`
-- 권한: `message:read` (admin, editor)
-- 입력: `userId`, `page`, `limit`
-- 출력: 쪽 목록 `{ followerId, followerEmail, followingId, followingEmail, createdAt }`
-- 두 이메일은 `user:get` 이 있는 사람에게만 채운다.
-
 ### 블로그 사이트 설정
 
 - 주소: `GET /api/blog/admin/site-settings`, `PUT /api/blog/admin/site-settings`
@@ -437,7 +429,7 @@
 - 출력: 조회에 `invalid: [{ id, slug, section, label, href, icon, sortOrder, isHide, reason }]` 을 더한다. 구역, 주소, 아이콘이 지금 규칙에 맞지 않는 링크다. `reason` 은 `section`, `href`, `icon` 가운데 처음 틀린 칸이다. 저장 응답의 모양은 그대로다. 충돌은 409 `BLOG_SITE_LINK_CONFLICT` 그대로다. 권한 없이 링크를 지우는 저장은 403 이다
 - `force` 면 `version` 을 비교하지 않는다. DB 에 없는 링크 id 는 새 링크로 넣는다.
 - 저장은 `invalid` 에 있던 행을 지우지 않는다. `removeInvalidIds` 에 적은 것만 지운다.
-- `/api/blog/admin/site-links` 는 새로 쓰지 않는다. 응답은 그대로이고, 저장할 때 규칙 밖의 링크를 남기고 `site:delete` 를 확인하는 것은 같다.
+- 링크만 다루던 `/api/blog/admin/site-links`, `/api/blog/site-links`, `/api/blog/tools` 는 부르는 곳이 없어 지웠다(2027-01-01).
 - 규칙 밖의 링크를 고치려면 그 id 를 `about` 이나 `tools` 에 넣고 `isHide` 를 받은 값대로 보낸다. 같은 id 를 `removeInvalidIds` 에도 적으면 400 이다.
 
 ## 이력서
@@ -482,7 +474,7 @@
 
 ### 기간별 일정 조회
 
-- 주소: `GET /api/calendar/events/range`, `GET /api/calendar/events`
+- 주소: `GET /api/calendar/events/range`
 - 권한: 로그인한 본인
 - 출력: 항목마다 `occurrenceId`(`{uid}:{occurrenceDate}`)와 `occurrenceDate`(그 회차의 원래 시작일)를 더한다. `id` 와 `uid` 는 그대로다. 제외한 회차는 주지 않고, 기간 전에 시작해 기간 안으로 이어지는 회차를 포함한다
 - `exdate` 의 값은 세 모양이다. 사용자 시계 값(`20260507T090000`), 날짜(`20260511`), `Z` 로 끝나는 UTC 시각이다. 종일 일정은 날짜로 비교하고, `Z` 값은 `user.timezone` 으로 바꿔 비교한다.
@@ -785,13 +777,13 @@
 
 ### AI 관리
 
-- 주소: `GET /api/ai/admin/providers`, `GET /api/ai/admin/sessions`, `GET /api/ai/admin/prompts`, `PATCH /api/ai/admin/providers/{id}`, `DELETE /api/ai/admin/providers/{id}`
+- 주소: `GET /api/ai/admin/providers`, `GET /api/ai/admin/sessions`, `PATCH /api/ai/admin/providers/{id}`, `DELETE /api/ai/admin/providers/{id}`
 - 권한: `ai:read`, `ai:write`, `ai:delete` (admin)
-- 입력: `q`, `userId`, `page`, `limit`. 연결은 `provider` 와 `status`, 대화는 `provider` 와 `featureKey`, 프롬프트는 `stage`, `featureKey`, `isActive` 도 받는다. 수정은 `{ status }` 이고 `active` 또는 `disabled` 다
-- 출력: 연결 `{ id, userId, userEmail, provider, authType, status, statusDetail, displayName, lastUsedAt, lastRefreshedAt, modelsFetchedAt, createdAt, updatedAt }`. 대화 `{ id, userId, userEmail, provider, modelId, title, featureKey, messageCount, lastMessageAt, createdAt }`. 프롬프트 `{ id, userId, userEmail, name, description, stage, featureKey, sortOrder, isActive, createdAt, updatedAt }`. 모두 쪽 목록이다. 수정은 바뀐 연결, 삭제는 `{ deleted: true }`. 없으면 404 `AI_PROVIDER_NOT_FOUND`
-- 자격증명, 대화 내용, 프롬프트 내용은 싣지 않는다.
+- 입력: `q`, `userId`, `page`, `limit`. 연결은 `provider` 와 `status`, 대화는 `provider` 와 `featureKey` 도 받는다. 수정은 `{ status }` 이고 `active` 또는 `disabled` 다
+- 출력: 연결 `{ id, userId, userEmail, provider, authType, status, statusDetail, displayName, lastUsedAt, lastRefreshedAt, modelsFetchedAt, createdAt, updatedAt }`. 대화 `{ id, userId, userEmail, provider, modelId, title, featureKey, messageCount, lastMessageAt, createdAt }`. 둘 다 쪽 목록이다. 수정은 바뀐 연결, 삭제는 `{ deleted: true }`. 없으면 404 `AI_PROVIDER_NOT_FOUND`
+- 자격증명과 대화 내용은 싣지 않는다.
 - 다시 인증해야 하는 연결을 `active` 로 바꾸면 409 `AI_PROVIDER_NEEDS_REAUTH` 로 거절한다. 이런 연결도 끌 수는 있다. 끌 때 `statusDetail` 에 이유가 남고, 이유가 남아 있으면 다시 켤 때도 409 다.
-- `q` 는 연결에서 이메일과 표시 이름, 대화에서 이메일과 제목, 프롬프트에서 이메일과 이름을 찾는다. 표시 이름이 없으면 제공자 이름을 준다.
+- `q` 는 연결에서 이메일과 표시 이름, 대화에서 이메일과 제목을 찾는다. 표시 이름이 없으면 제공자 이름을 준다.
 
 ## 아직 만들지 않은 것
 

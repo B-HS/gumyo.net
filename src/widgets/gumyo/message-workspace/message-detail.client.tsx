@@ -19,7 +19,6 @@ import { Timestamp } from '@shared/ui/timestamp'
 import { getMessageAuthor } from '@widgets/gumyo/message-workspace/get-message-author'
 import { createMessageListHref, type MessageListAddress } from '@widgets/gumyo/message-workspace/message-list-query'
 import { MessageOriginal } from '@widgets/gumyo/message-workspace/message-original'
-import { MessageReactions } from '@widgets/gumyo/message-workspace/message-reactions.client'
 import type { MessageNeighbors } from '@widgets/gumyo/message-workspace/read-message-neighbors'
 import { useMessageDelete } from '@widgets/gumyo/message-workspace/use-message-delete'
 
@@ -39,7 +38,7 @@ type MessageDetailProps = {
 }
 
 /**
- * Open message with its images, the message it refers to, and the people who reacted.
+ * Open message with its images and the message it refers to.
  * The last known neighbors stay when a deletion takes the message out of the list.
  */
 export const MessageDetail: FC<MessageDetailProps> = ({ message, images, query, neighbors, canDelete, canRestore, canOpenUsers }) => {
@@ -97,8 +96,6 @@ export const MessageDetail: FC<MessageDetailProps> = ({ message, images, query, 
                 </Section>
             ) : null}
             <MessageOriginal message={message} query={query} />
-            <MessageReactions title='좋아요' count={message.likeCount} reactions={message.likes} canOpenUsers={canOpenUsers} />
-            <MessageReactions title='북마크' count={message.bookmarkCount} reactions={message.bookmarks} canOpenUsers={canOpenUsers} />
         </SplitPane>
     )
 }

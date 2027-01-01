@@ -272,6 +272,7 @@ hub:
     - [x] 공통 부품: 오른쪽 단추 메뉴, 찾아서 고르는 목록, 주소 창, 순서를 바꾸는 줄, 팝오버를 붙일 자리, AI 답의 글자 크기. 메모가 아닌 앱의 같은 부품도 함께 옮김
     - [x] AI 연결과 비밀 값: 연결, 멈춤, 끊기의 요청은 `entities/ai` 의 훅 하나로, 비밀 값을 보이는 칸은 `secret-value.tsx` 하나로. 관리 화면의 연결 표와 메모의 연결 목록은 하는 일이 달라 화면은 따로 둔다
     - [x] 예시 답: 기간과 거르기, Markdown 의 답을 `tests/fixtures/memo` 의 파일로 두고 테스트가 읽는다. hub 도 같은 파일을 `contract/memo` 에 둔다
+- [x] macOS 와 iOS 앱이 여는 로그인 화면(`/login/app`)
 
 ### 스크롤 막대 (2026-12-30 지시)
 
@@ -282,6 +283,21 @@ Sharpening 을 쓰는 곳은 모두 `VirtualScroll` 의 막대를 쓴다. 규칙
 - [x] memo
 - [x] 가로 막대가 표의 맨 아랫줄을 가리지 않게 자리 두기
 - [x] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 1.2.0 에서 고쳤고 그 버전으로 올렸다
+
+### 사이드바 접기 (2026-12-31 지시)
+
+접을 때 아이콘은 제자리에 있고 글자만 가려진다. [기록](./bug/2026-12-31-sidebar-icons-jump-on-collapse.md)
+
+- [x] Sharpening 의 `SidebarNavItem` 과 `Sidebar`. 1.2.1 에서 고쳤고 그 버전으로 올렸다
+- [x] 이 레포의 사이드바 줄: gumyo, iidx-rank, mail, memo, rbms, rirekisyo, trip
+
+### 앱 설치 화면 (2026-12-31)
+
+iPhone 과 Mac 의 앱은 스토어에 올리지 않고 메모 설정의 "앱 설치" 에서 받는다. 파일과 주소는 hub 의 `/api/memo/app/builds` 가 준다. 관리자만 된다.
+
+- [x] 지금 버전, 크기, 날짜를 보이고 Mac 은 내려받기, iPhone 은 iPhone 의 Safari 에서만 설치
+- [ ] 진짜 앱을 올린 뒤 iPhone 과 Mac 에서 받아 보기
+- [ ] 결과 사진
 
 ## 7. 나중에 정할 것
 

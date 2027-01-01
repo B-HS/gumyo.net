@@ -28,11 +28,16 @@ export const AccountEditForm: FC<AccountEditFormProps> = ({ account, onSubmit, i
     const formId = useId()
     const t = useTranslations()
     const { control, handleSubmit, register } = useForm({
-        defaultValues: { displayName: account.displayName ?? '', signature: account.signature ?? '', isActive: account.isActive },
+        defaultValues: {
+            displayName: account.displayName ?? '',
+            signature: account.signature ?? '',
+            isActive: account.isActive,
+            savesAttachments: account.savesAttachments,
+        },
     })
 
-    const submitAccount = handleSubmit(({ displayName, signature, isActive }) =>
-        onSubmit({ displayName: toNullable(displayName), signature: toNullable(signature), isActive }),
+    const submitAccount = handleSubmit(({ displayName, signature, isActive, savesAttachments }) =>
+        onSubmit({ displayName: toNullable(displayName), signature: toNullable(signature), isActive, savesAttachments }),
     )
 
     return (
@@ -64,6 +69,20 @@ export const AccountEditForm: FC<AccountEditFormProps> = ({ account, onSubmit, i
                                 id='edit-isActive'
                                 label={t('settings.isActive')}
                                 description={t('settings.isActiveDesc')}
+                                checked={value}
+                                onCheckedChange={onChange}
+                            />
+                        )}
+                    />
+                    <Controller
+                        control={control}
+                        name='savesAttachments'
+                        render={({ field: { value, onChange, ...field } }) => (
+                            <SwitchField
+                                {...field}
+                                id='edit-savesAttachments'
+                                label={t('settings.savesAttachments')}
+                                description={t('settings.savesAttachmentsDesc')}
                                 checked={value}
                                 onCheckedChange={onChange}
                             />

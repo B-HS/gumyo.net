@@ -3,6 +3,7 @@ import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@ent
 import { escapeMarkdown, writeAddress } from '@shared/lib/escape-markdown'
 import { joinWords } from '@shared/lib/join-words'
 import { writeCardQuote } from '@shared/lib/write-card-quote'
+import { createPlaceHref } from '@shared/memo/constants/map'
 import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 type MarkdownOptions = {
@@ -162,6 +163,11 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
     }
 
     const writeMap = (node: BodyNode) => {
+        const placeId = readTextAttribute(node, 'placeId')
+        if (placeId !== '') {
+            const address = createPlaceHref(placeId)
+            return `[${escapeMarkdown(readTextAttribute(node, 'name') || address)}](${address})`
+        }
         const { latitude, longitude } = node.attrs ?? {}
         if (typeof latitude !== 'number' || typeof longitude !== 'number') return ''
         const position = `${latitude},${longitude}`

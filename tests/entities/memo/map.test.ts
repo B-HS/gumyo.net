@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import {
     findPlaceProperty,
+    FIRST_VIEW,
     fitMap,
     gatherPins,
+    getSpotHref,
+    getMapRect,
     listPlacedRows,
-    listTiles,
+    locateRows,
     locateOnMap,
     MAX_ZOOM,
     MIN_ZOOM,
@@ -12,10 +15,9 @@ import {
     parsePosition,
     projectPosition,
     readPoint,
-    WHOLE_WORLD,
     zoomMap,
 } from '@entities/memo/database/map'
-import type { MemoPlace } from '@entities/memo/database/value.schema'
+import { memoValuesSchema, type MemoPlace } from '@entities/memo/database/value.schema'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoProperty, createMemoSource, createMemoView } from '@tests/support/create-memo-source'
 
@@ -35,7 +37,7 @@ describe('지도의 자리', () => {
     })
 
     test('모든 자리가 보이게 맞추고, 하나면 너무 가까이 가지 않는다', () => {
-        expect(fitMap([], SIZE)).toEqual(WHOLE_WORLD)
+        expect(fitMap([], SIZE)).toEqual(FIRST_VIEW)
         expect(fitMap([SEOUL], SIZE).zoom).toBeLessThan(MAX_ZOOM)
         const view = fitMap([SEOUL, JEJU], SIZE)
         for (const position of [SEOUL, JEJU]) {
@@ -57,13 +59,14 @@ describe('지도의 자리', () => {
         expect(zoomMap(view, -99).zoom).toBe(MIN_ZOOM)
     })
 
-    test('화면을 덮는 그림만 부르고, 날짜 변경선을 넘으면 이어서 부른다', () => {
-        const tiles = listTiles({ center: SEOUL, zoom: 10 }, SIZE)
-        expect(tiles.length).toBeLessThanOrEqual(20)
-        expect(Math.min(...tiles.map(({ left }) => left))).toBeLessThanOrEqual(-SIZE.width / 2)
-        const turned = listTiles({ center: { latitude: 0, longitude: 180 }, zoom: 3 }, SIZE)
-        expect(turned.every(({ x, y }) => x >= 0 && x < 8 && y >= 0 && y < 8)).toBe(true)
-        expect(new Set(turned.map(({ x }) => x)).has(0)).toBe(true)
+    test('지도에 보이는 부분을 온 세계의 몇 분의 몇으로 말한다', () => {
+        const { origin, size } = getMapRect({ center: { latitude: 0, longitude: 0 }, zoom: 3 }, SIZE)
+        expect(size).toEqual({ width: 800 / 2048, height: 600 / 2048 })
+        expect(origin.x + size.width / 2).toBeCloseTo(0.5, 9)
+        expect(origin.y + size.height / 2).toBeCloseTo(0.5, 9)
+    })
+
+    test('날짜 변경선을 넘어도 가까운 쪽에 놓는다', () => {
         expect(locateOnMap({ latitude: 0, longitude: -179 }, { center: { latitude: 0, longitude: 179 }, zoom: 3 }).x).toBeGreaterThan(0)
     })
 })
@@ -90,8 +93,30 @@ describe('지도에 보이는 행', () => {
         const rows = [createRow('a', SEOUL), createRow('b', { ...SEOUL, latitude: 37.567 }), createRow('c', JEJU), createMemoPage({ id: 'd' })]
         const placed = listPlacedRows(rows, source.properties[1]!)
         expect(placed.map(({ page }) => page.id)).toEqual(['a', 'b', 'c'])
-        const pins = gatherPins(placed, fitMap([SEOUL, JEJU], SIZE))
+        const pins = gatherPins(locateRows(placed, new Map()), fitMap([SEOUL, JEJU], SIZE))
         expect(pins.map((pin) => pin.rows.map(({ page }) => page.id))).toEqual([['a', 'b'], ['c']])
+    })
+})
+
+describe('Apple 지도에서 찾은 장소', () => {
+    test('번호만 읽고, 예전 값은 그대로 읽는다', () => {
+        const old = { place: { name: '시청', address: '', ...SEOUL } }
+        const found = { place: { name: '바다', placeId: 'I1' } }
+        expect(memoValuesSchema.parse({ old, found })).toEqual({ old, found })
+        expect(memoValuesSchema.parse({ old: { place: { ...old.place, placeId: null } } })).toEqual({ old })
+        expect(memoValuesSchema.parse({ empty: { place: { name: '바다', placeId: '' } } })).toEqual({})
+    })
+
+    test('찾아온 뒤에만 지도에 놓는다', () => {
+        const row = createMemoPage({ id: 'sea', values: { where: { place: { name: '바다', placeId: 'I1' } } } })
+        const placed = listPlacedRows([row], createMemoProperty('place', { id: 'where' }))
+        expect(locateRows(placed, new Map())).toEqual([])
+        expect(locateRows(placed, new Map([['I1', JEJU]])).map(({ position }) => position)).toEqual([JEJU])
+    })
+
+    test('번호로 Apple 지도를 연다', () => {
+        expect(getSpotHref({ placeId: 'I1' }, '바다')).toBe('https://maps.apple.com/place?place-id=I1')
+        expect(getSpotHref(SEOUL, '시청')).toContain('ll=37.5665%2C126.978')
     })
 })
 

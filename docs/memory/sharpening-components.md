@@ -1,6 +1,6 @@
 # Sharpening 컴포넌트를 쓸 때 주의할 점
 
-기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.0 이다. 버전을 올리면 이 문서의 제약이 남아 있는지 먼저 확인한다.
+기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.1 이다. 버전을 올리면 이 문서의 제약이 남아 있는지 먼저 확인한다.
 
 ## 대상 파일
 
@@ -113,7 +113,7 @@
 | `Editor` | 붙여넣은 그림, 제목과 목록 버튼. `onUploadImage` 가 없으면 새로 고친 뒤 깨지는 임시 주소를 넣는다 |
 | `CommentThread`, `LogFeed` | 답글, 실패했을 때 입력 보존, 그림 첨부. 비밀 댓글은 화면에서만 가리므로 서버가 본문을 보내지 않아야 한다 |
 | `PostCard`, `LinkGroup` | `next/link` 이동 |
-| `Sidebar` | 메뉴가 아닌 내용, 40px 보다 큰 바닥. 메뉴를 두 번 그린다 |
+| `Sidebar` | 메뉴가 아닌 내용, 40px 보다 큰 바닥. 메뉴를 두 번 그린다. 1.2.1 부터 접어도 라벨을 지우지 않고 잘라서 가린다 |
 | `MessageScroller` | 새 글을 따라가는 스크롤 |
 
 ## 클래스

@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, Eye, File, FileText, Image } from 'lucide-react'
+import { Download, Eye, File, FileText, FolderCheck, Image } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import type { FC } from 'react'
@@ -11,6 +11,7 @@ import type { MailboxAttachment } from '@entities/mailbox/mailbox.schema'
 import { createImageUrl, getVisibleAttachments, isImageAttachment } from '@features/mail/attachment/attachment'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { createStorageFolderHref } from '@shared/lib/storage-folder-href'
 import { removeDisguisingCharacters } from '@shared/mail/lib/disguising-characters'
 import { ImageViewer } from '@shared/ui/image-viewer'
 
@@ -128,6 +129,17 @@ export const ReceivedAttachments: FC<ReceivedAttachmentsProps> = ({ attachments,
                                     onClick={() => setPreviewAttachment(attachment)}>
                                     <Eye aria-hidden='true' className='size-3.5' />
                                 </button>
+                            )}
+                            {attachment.assetId !== null && (
+                                <a
+                                    href={createStorageFolderHref(attachment.assetFolderId)}
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                    aria-label={t('mail.attachmentOpenInStorage')}
+                                    title={t('mail.attachmentOpenInStorage')}
+                                    className={CHIP_CELL_CLASS}>
+                                    <FolderCheck aria-hidden='true' className='size-3.5' />
+                                </a>
                             )}
                             <button
                                 type='button'

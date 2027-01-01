@@ -50,4 +50,10 @@ describe('what the hub and the app answer alike', () => {
 
         expect(writeMarkdown(readBodyNodes(document), { getTitle })).toBe(await Bun.file('tests/fixtures/memo/document.md').text())
     })
+
+    test('a map as Markdown', () => {
+        const write = (attrs: Record<string, unknown>) => writeMarkdown([{ type: 'map', attrs }], { getTitle: () => null }).trim()
+        expect(write({ latitude: 34.6873, longitude: 135.5262, placeId: null, name: '오사카성' })).toBe('[오사카성](geo:34.6873,135.5262)')
+        expect(write({ latitude: null, longitude: null, placeId: 'I1', name: '바다' })).toBe('[바다](https://maps.apple.com/place?place-id=I1)')
+    })
 })

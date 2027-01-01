@@ -163,6 +163,18 @@ describe('고치기', () => {
         expect(showSuccess).toHaveBeenCalledWith('Account updated')
     })
 
+    test.each([true, false])('첨부의 자동 저장이 %p 이면 반대로 바꿔 저장한다', async (savesAttachments) => {
+        const { findChanges } = renderManager([createMailboxAccount({ savesAttachments })])
+        await clickButton('Edit Account')
+
+        const toggle = screen.getByRole('switch', { name: 'Save attachments' })
+        expect(toggle.getAttribute('aria-checked')).toBe(String(savesAttachments))
+        fireEvent.click(toggle)
+        await clickButton('Save')
+
+        await waitFor(() => expect(findChanges()).toMatchObject([{ body: { isActive: true, savesAttachments: !savesAttachments } }]))
+    })
+
     test('비운 칸은 null 로 보내 서버가 지우게 한다', async () => {
         const { findChanges } = renderManager([createMailboxAccount({ displayName: 'Work', signature: 'My signature' })])
         await clickButton('Edit Account')

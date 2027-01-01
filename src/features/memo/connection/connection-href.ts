@@ -6,9 +6,6 @@ const LOCALE_PATHS: Partial<Record<Locale, string>> = SITES.mail.localePathPrefi
 
 export const createBlogEditorHref = (postId: number) => `${SITES.blog.origin}/edit/${postId}`
 
-export const createStorageFolderHref = (folderId: string | null) =>
-    `${SITES.storage.origin}/storage${folderId === null ? '' : `?${new URLSearchParams({ folder: folderId }).toString()}`}`
-
 /** Where the other end of a connection is read. The events and files open in the memo app itself. */
 export const createConnectionHref = (connection: ConnectionOf<'mail' | 'article' | 'post'>, locale: Locale) => {
     if (connection.kind === 'article') return `${SITES.trender.origin}/article/${connection.articleId}`

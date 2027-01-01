@@ -59,6 +59,15 @@
         "allMemos": "すべてのメモ",
         "allTags": "すべてのタグ",
         "appDescription": "メモ、フォルダー、チェックリストを一か所にまとめるメモ帳",
+        "appLogin": {
+            "title": "メモアプリにログイン",
+            "description": "このブラウザで使っているアカウントでメモアプリに入ります。",
+            "hint": "メモアプリをこのアカウントで開きます。別のアカウントを使うには、ログアウトしてもう一度ログインしてください。",
+            "open": "メモアプリを開く",
+            "failed": "アプリを開くコードを受け取れませんでした。接続を確認して、もう一度お試しください。",
+            "brokenTitle": "アプリからやり直してください",
+            "brokenDescription": "アプリが送る値がアドレスにありません。メモアプリでもう一度ログインを選んでください。"
+        },
         "archive": "アーカイブ",
         "archiveEmptyDescription": "削除せずに一覧から片付けたいメモやフォルダをアーカイブできます。",
         "archiveEmptyTitle": "アーカイブはありません",
@@ -2246,7 +2255,8 @@
             "choose": "地図で場所を選ぶ",
             "name": "名前",
             "search": "探す",
-            "searchHint": "「探す」を押すと、書いた名前をOpenStreetMapに送って探します。",
+            "searchHint": "「探す」を押すと、書いた名前をAppleマップに送って探します。",
+            "unavailable": "地図を開けません",
             "searchFailed": "探せませんでした。少し待ってからもう一度押してください。",
             "found": "見つかった場所",
             "foundNothing": "見つかりませんでした。別の名前で探すか、地図を押してください。",
@@ -2263,7 +2273,10 @@
             "without": "場所のない{count}行は地図にありません。",
             "choosePlace": "場所を選ぶ",
             "edit": "場所を変える",
-            "openNamed": "{name}を地図で開く"
+            "openNamed": "{name}を地図で開く",
+            "foundHint": "名前は書いたとおりに残り、この内容は見るたびに Apple マップから取得します。",
+            "lost": "この場所を Apple マップから取得できませんでした。",
+            "lostRows": "Apple マップから場所を取得できなかった行 {count} 件は地図にありません。"
         },
         "feed": {
             "open": "続きを読む",
@@ -3098,6 +3111,7 @@
                 "ai": "AI",
                 "transfer": "読み込みと書き出し",
                 "webhooks": "Webhook",
+                "app": "アプリのインストール",
                 "developer": "開発者",
                 "connect": "ほかのAIからメモを使う"
             },
@@ -3111,6 +3125,7 @@
                 "ai": "答えを書くAIとメモの探し方",
                 "transfer": "Notion、Evernote、Markdownファイル、ZIP",
                 "webhooks": "メモが変わるとほかのサービスに知らせる",
+                "app": "iPhoneとMacのアプリ",
                 "developer": "APIでプログラムを作るとき",
                 "connect": "Claude CodeやCodexなどのアプリとつなぐ"
             },
@@ -3183,6 +3198,16 @@
             "label": "アプリのツール",
             "inbox": "通知",
             "inboxUnread": "通知、未読{count}件"
+        },
+        "appInstall": {
+            "description": "ストアにないアプリなので、ここから受け取ります。iPhoneは開発者アカウントに登録した端末にだけ入ります。",
+            "none": "まだアプリがありません",
+            "install": "インストール",
+            "download": "ダウンロード",
+            "onPhone": "iPhoneのSafariでこの画面を開くとインストールできます",
+            "forbidden": "アプリをインストールできるのは管理者だけです。",
+            "loadFailed": "アプリを読み込めませんでした",
+            "failed": "アプリを受け取れませんでした。もう一度お試しください。"
         }
     }
 }

@@ -1,7 +1,6 @@
 [
     {"method":"GET","path":"/","dropped":"루트는 비운다(404). 달력 찾기(PROPFIND, OPTIONS)는 hub 가 맡는다"},
     {"method":"GET","path":"/admin","screen":"/admin"},
-    {"method":"GET","path":"/admin/ai/prompts","screen":"/admin/ai/prompts"},
     {"method":"GET","path":"/admin/ai/providers","screen":"/admin/ai/providers"},
     {"method":"POST","path":"/admin/ai/providers/{id}/delete","screen":"/admin/ai/providers"},
     {"method":"POST","path":"/admin/ai/providers/{id}/status","screen":"/admin/ai/providers"},
@@ -58,7 +57,6 @@
     {"method":"GET","path":"/admin/mail/uploads","screen":"/admin/mail/uploads"},
     {"method":"POST","path":"/admin/mail/uploads/{id}/delete","screen":"/admin/mail/uploads"},
     {"method":"GET","path":"/admin/messages","screen":"/admin/messages"},
-    {"method":"GET","path":"/admin/messages/follows","screen":"/admin/messages/follows"},
     {"method":"GET","path":"/admin/messages/{id}","screen":"/admin/messages/[messageId]"},
     {"method":"POST","path":"/admin/messages/{id}/delete","screen":"/admin/messages"},
     {"method":"POST","path":"/admin/messages/{id}/restore","screen":"/admin/messages"},

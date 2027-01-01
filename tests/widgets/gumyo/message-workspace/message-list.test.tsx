@@ -29,8 +29,6 @@ const KEPT = {
     body: '첫 줄',
     replyToId: null,
     retweetOfId: null,
-    likeCount: 0,
-    bookmarkCount: 0,
     imageCount: 2,
     createdAt: TIMESTAMP,
     updatedAt: TIMESTAMP,

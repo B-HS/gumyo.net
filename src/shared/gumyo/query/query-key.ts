@@ -43,8 +43,6 @@ export const CONSOLE_QUERY_KEY = {
     DRIVE_MOVES: createResourceKey('drive-moves'),
     AI_CONNECTIONS: createResourceKey('ai-connections'),
     AI_SESSIONS: createResourceKey('ai-sessions'),
-    AI_PROMPTS: createResourceKey('ai-prompts'),
-    FOLLOWS: createResourceKey('follows'),
     DASHBOARD: createResourceKey('dashboard'),
     MY_OVERVIEW: createResourceKey('my-overview'),
 } as const

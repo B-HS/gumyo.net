@@ -1,12 +1,8 @@
 import { z } from 'zod'
 import { AI_CONNECTION_STATUSES, AI_PROVIDER_NAMES, aiProviderSchema, aiSessionSchema } from '@entities/ai/ai.type'
 import { countSchema } from '@shared/api/api-envelope'
-import { booleanParam, createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
+import { createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
 import { ownerShape } from '@shared/gumyo/lib/owner-shape'
-
-export const AI_PROMPT_STAGES = ['system', 'context', 'user', 'assistant'] as const
-
-const aiPromptStageSchema = z.enum(AI_PROMPT_STAGES)
 
 /** A connection of any user. The hub leaves its credentials out. */
 export const aiConnectionSchema = aiProviderSchema.extend(ownerShape)
@@ -17,22 +13,6 @@ export type AiConnection = z.infer<typeof aiConnectionSchema>
 export const adminAiSessionSchema = aiSessionSchema.extend({ ...ownerShape, messageCount: countSchema })
 
 export type AdminAiSession = z.infer<typeof adminAiSessionSchema>
-
-/** A prompt without its text. */
-export const aiPromptSchema = z.object({
-    id: z.number(),
-    ...ownerShape,
-    name: z.string(),
-    description: z.string().nullable(),
-    stage: aiPromptStageSchema,
-    featureKey: z.string().nullable(),
-    sortOrder: z.number(),
-    isActive: z.boolean(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-})
-
-export type AiPrompt = z.infer<typeof aiPromptSchema>
 
 export const aiConnectionListQuerySchema = z.object({
     q: textParam,
@@ -50,19 +30,8 @@ export const aiSessionListQuerySchema = z.object({
     page: pageParam,
 })
 
-export const aiPromptListQuerySchema = z.object({
-    q: textParam,
-    userId: textParam,
-    stage: createEnumParam(AI_PROMPT_STAGES),
-    featureKey: textParam,
-    isActive: booleanParam,
-    page: pageParam,
-})
-
 type ListRequest<Query> = Partial<Query> & { limit?: number }
 
 export type AiConnectionListQuery = ListRequest<z.infer<typeof aiConnectionListQuerySchema>>
 
 export type AiSessionListQuery = ListRequest<z.infer<typeof aiSessionListQuerySchema>>
-
-export type AiPromptListQuery = ListRequest<z.infer<typeof aiPromptListQuerySchema>>

@@ -36,6 +36,7 @@ export const mailboxAccountSchema = z.object({
     displayName: nullableTextSchema,
     signature: nullableTextSchema,
     isActive: z.boolean(),
+    savesAttachments: z.boolean().catch(false),
     lastSyncAt: nullableTextSchema,
     lastSyncStatus: mailboxAccountSyncStatusSchema.nullable().catch(null),
 })
@@ -85,6 +86,8 @@ const mailboxAttachmentSchema = z.object({
     sizeBytes: z.number().nullable().catch(null),
     isInline: z.boolean(),
     contentId: nullableTextSchema,
+    assetId: entityIdSchema.nullable().catch(null),
+    assetFolderId: nullableTextSchema,
 })
 
 export type MailboxAttachment = z.output<typeof mailboxAttachmentSchema>

@@ -42,6 +42,11 @@
 6. 계정의 표시 이름을 지우면 `displayName: null` 을 보낸다. 빈 문자열이 아니다.
 7. 임시보관의 보내는 계정을 바꾸면 `accountId` 를 함께 보낸다. hub 가 그 계정의 임시보관함으로 옮긴다.
 8. 첨부로 받지 않는 확장자는 저장소와 같다. `GET /api/drive/quota` 의 `limits.blockedExtensions` 를 한 번 읽어 올리기 전에 알린다. 읽지 못하면 hub 의 거절을 보여 준다.
+9. 새로 받은 메일의 첨부는 hub 가 동기화 뒤에 보관함으로 옮겨 담는다. 계정마다 켜고 끄며 `PATCH /api/mail/accounts/:id` 에 `savesAttachments` 로 보낸다. 켠 뒤에 받은 메일만 담는다. 담긴 첨부에는 `assetId` 와 `assetFolderId` 가 있고, 화면은 그 첨부에 보관함의 폴더를 여는 칸을 둔다. 보관함에서 지우면 둘 다 `null` 이 된다. 내려받는 주소는 어느 쪽이든 같다(사용자 요청 2026-12-31).
+
+![보관함에 저장된 첨부](../images/2026-12-31-mail-saved-attachment.png)
+
+![계정의 첨부 자동 저장](../images/2026-12-31-mail-save-switch.png)
 
 ## 지킬 것
 

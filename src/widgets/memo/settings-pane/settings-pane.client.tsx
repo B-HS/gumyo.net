@@ -9,6 +9,7 @@ import type { SettingsSection } from '@shared/memo/constants/settings-section'
 import { SETTINGS_PATH } from '@shared/memo/constants/site'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { AiSettings } from '@widgets/memo/settings-pane/ai-settings.client'
+import { AppSettings } from '@widgets/memo/settings-pane/app-settings.client'
 import { CalendarSettings } from '@widgets/memo/settings-pane/calendar-settings.client'
 import { DeveloperSettings } from '@widgets/memo/settings-pane/developer-settings.client'
 import { GeneralSettings } from '@widgets/memo/settings-pane/general-settings.client'
@@ -58,6 +59,8 @@ export const SettingsPane: FC<SettingsPaneProps> = ({ section, onDialogOpen }) =
                 )
             case 'transfer':
                 return <TransferSettings onDialogOpen={onDialogOpen} />
+            case 'app':
+                return <AppSettings />
             case 'developer':
                 return <DeveloperSettings />
         }

@@ -27,15 +27,11 @@ const MESSAGE: AdminMessageDetail = {
     body: '첫 줄\n둘째 줄',
     replyToId: null,
     retweetOfId: null,
-    likeCount: 0,
-    bookmarkCount: 0,
     imageCount: 0,
     createdAt: TIMESTAMP,
     updatedAt: TIMESTAMP,
     deletedAt: null,
     images: [],
-    likes: [],
-    bookmarks: [],
     original: null,
 }
 const ORIGINAL = { id: 'message-9', userId: 'user-2', userName: '김철수', body: '원래 본문', createdAt: TIMESTAMP, deletedAt: null }
@@ -123,14 +119,4 @@ test('원래 글은 답글과 다시 올린 글에만 있고 지워진 사실을
 
     rerender(createDetail({ retweetOfId: ORIGINAL.id, original: null }))
     expect(screen.getByRole('region', { name: '다시 올린 원래 글' }).textContent).toContain('완전히 지워져')
-})
-
-test('좋아요는 접혀 있고 펼치면 받은 만큼의 사람이 나온다', () => {
-    openDetail({ likeCount: 120, likes: [{ userId: 'user-2', userName: '김철수', userEmail: null, createdAt: TIMESTAMP }] })
-    expect(screen.queryByText('김철수')).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: /좋아요/ }))
-    expect(screen.getByRole('link', { name: '김철수' }).getAttribute('href')).toBe('/admin/users/user-2')
-    expect(screen.getByText('최근 1명만 보입니다.')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /북마크/ }).hasAttribute('disabled')).toBe(true)
 })

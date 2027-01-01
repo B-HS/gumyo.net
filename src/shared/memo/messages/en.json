@@ -59,6 +59,15 @@
         "allMemos": "All memos",
         "allTags": "All tags",
         "appDescription": "One place for memos, folders and checklists",
+        "appLogin": {
+            "title": "Sign in to the Memo app",
+            "description": "The Memo app uses the account that you are signed in to in this browser.",
+            "hint": "The Memo app opens with this account. To use another one, sign out and sign in again.",
+            "open": "Open the Memo app",
+            "failed": "The code that opens the app did not arrive. Check your connection and try again.",
+            "brokenTitle": "Start again in the app",
+            "brokenDescription": "The address lacks what the app sends along. Choose to sign in once more in the Memo app."
+        },
         "archive": "Archive",
         "archiveEmptyDescription": "Archive memos and folders to clear them from your lists without deleting them.",
         "archiveEmptyTitle": "Nothing in the archive",
@@ -2246,7 +2255,8 @@
             "choose": "Choose the place on the map",
             "name": "Name",
             "search": "Search",
-            "searchHint": "Search sends the name to OpenStreetMap to find it.",
+            "searchHint": "Search sends the name to Apple Maps to find it.",
+            "unavailable": "The map cannot be opened",
             "searchFailed": "The search did not work. Try again in a moment.",
             "found": "Places found",
             "foundNothing": "Nothing found. Try another name, or press the map.",
@@ -2263,7 +2273,10 @@
             "without": "{count, plural, one {# row has} other {# rows have}} no place and {count, plural, one {is} other {are}} not on the map.",
             "choosePlace": "Choose a place",
             "edit": "Change place",
-            "openNamed": "Open {name} on the map"
+            "openNamed": "Open {name} on the map",
+            "foundHint": "The name stays as you wrote it. The rest comes from Apple Maps each time you look.",
+            "lost": "Apple Maps did not give this place.",
+            "lostRows": "{count, plural, one {# row is} other {# rows are}} not on the map because Apple Maps did not give the place."
         },
         "feed": {
             "open": "Read on",
@@ -3098,6 +3111,7 @@
                 "ai": "AI",
                 "transfer": "Import and export",
                 "webhooks": "Webhooks",
+                "app": "Install the app",
                 "developer": "Developer",
                 "connect": "Use memos from other AI apps"
             },
@@ -3111,6 +3125,7 @@
                 "ai": "Which AI answers, and how memos are found",
                 "transfer": "Notion, Evernote, Markdown files and ZIP",
                 "webhooks": "Tell other services when memos change",
+                "app": "The apps for iPhone and Mac",
                 "developer": "For programs that use the API",
                 "connect": "Connect apps such as Claude Code and Codex"
             },
@@ -3183,6 +3198,16 @@
             "label": "App tools",
             "inbox": "Notifications",
             "inboxUnread": "Notifications, {count} unread"
+        },
+        "appInstall": {
+            "description": "The apps are in no store, so they come from here. An iPhone has to be registered with the developer account.",
+            "none": "There is no app yet",
+            "install": "Install",
+            "download": "Download",
+            "onPhone": "Open this page in Safari on the iPhone to install it",
+            "forbidden": "Only administrators can install the app.",
+            "loadFailed": "The apps could not be loaded",
+            "failed": "The app could not be fetched. Try again."
         }
     }
 }
