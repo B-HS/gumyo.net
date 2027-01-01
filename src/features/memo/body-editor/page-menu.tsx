@@ -5,11 +5,12 @@ import { FilePlus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
 import { findFolderOf } from '@entities/memo/page/page-tree'
-import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { CursorMenu, type CursorQuery } from '@features/memo/body-editor/cursor-menu'
 import { readPageQuery } from '@features/memo/body-editor/cursor-query'
 import { insertPageMention, usePageChoices } from '@features/memo/body-editor/use-page-choices'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type PageMenuProps = {
     editor: Editor

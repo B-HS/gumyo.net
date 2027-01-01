@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
 import { listTags } from '@entities/memo/tag/tag-list'
 import { isSameTag, isTagName } from '@entities/memo/tag/tag-name'
-import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { CursorMenu, type CursorQuery } from '@features/memo/body-editor/cursor-menu'
 import { readTagQuery } from '@features/memo/body-editor/cursor-query'
 import { insertTag } from '@features/memo/body-editor/tag-input'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type TagMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | null> }
 

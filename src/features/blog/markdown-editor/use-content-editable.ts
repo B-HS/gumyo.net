@@ -13,7 +13,7 @@ type UseContentEditableProps = {
     value: string
     onChange: (text: string) => void
     history: Pick<ReturnType<typeof useEditorHistory>, 'commit' | 'schedule'>
-    onCaretChange: (text: string, offset: number) => void
+    onCaretChange: (text: string, selection: TextSelection) => void
 }
 
 const LINE_BREAK_PATTERN = /\r\n?/g
@@ -52,19 +52,28 @@ export const useContentEditable = ({ value, onChange, history, onCaretChange }: 
 
         selectionRef.current = nextSelection
         onChange(text)
-        onCaretChange(text, nextSelection.start)
+        onCaretChange(text, nextSelection)
         if (shouldRecord) history.commit(text)
+    }
+
+    /** Gives the focus back to where the last edit or the caret was. */
+    const restoreFocus = () => {
+        const root = editorRef.current
+        if (!root) return
+
+        root.focus({ preventScroll: true })
+        setSelectionOffsets(root, selectionRef.current)
     }
 
     const handleInput = () => {
         const text = readText()
-        const { start } = readSelection()
+        const selection = readSelection()
         onChange(text)
-        onCaretChange(text, start)
+        onCaretChange(text, selection)
         if (!isComposingRef.current) history.schedule(text)
     }
 
-    const handleCaretMove = () => onCaretChange(readText(), readSelection().start)
+    const handleCaretMove = () => onCaretChange(readText(), readSelection())
 
     const handleBlur = () => history.commit(readText())
 
@@ -127,6 +136,7 @@ export const useContentEditable = ({ value, onChange, history, onCaretChange }: 
         readText,
         readSelection,
         applyEdit,
+        restoreFocus,
         handleInput,
         handleCaretMove,
         handleBlur,

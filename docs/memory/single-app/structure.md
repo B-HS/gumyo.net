@@ -288,6 +288,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/decode-html-entities.ts` | HTML 문자 참조 풀기 |
 | `src/shared/lib/download-blob.ts` | 만든 파일 내려받기 |
 | `src/shared/lib/download-in-frame.ts` | 숨긴 iframe 으로 내려받기 |
+| `src/shared/lib/escape-markdown.ts` | Markdown 의 글과 주소에서 다른 뜻이 되는 글자 처리 |
 | `src/shared/lib/escape-markup.ts` | XML 과 HTML 특수문자 처리 |
 | `src/shared/lib/format-file-size.ts` | 파일 크기 표기 |
 | `src/shared/lib/format-json.ts` | 사람이 읽을 JSON 으로 쓰기 |
@@ -310,6 +311,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 |
 | `src/shared/lib/list-empty-cells.ts` | 격자의 마지막 줄에 남는 빈칸 |
+| `src/shared/lib/join-words.ts` | 글을 한 줄로 잇기 |
 | `src/shared/lib/looks-like-html.ts` | trend 본문이 HTML 인지 마크다운인지 |
 | `src/shared/lib/math.ts` | clamp 와 toPercent |
 | `src/shared/lib/nav-active.ts` | 현재 메뉴 판정 |
@@ -340,6 +342,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/to-hex.ts` | 바이트를 16진수로 적기 |
 | `src/shared/lib/truncate-text.ts` | 글자 수로 자르기 |
 | `src/shared/lib/write-browser-cookie.ts` | 브라우저 쿠키 쓰기 |
+| `src/shared/lib/write-card-quote.ts` | 카드를 Markdown 의 인용으로 쓰기. `read-card-quote.ts` 가 다시 읽는다 |
 | `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 |
 | `src/shared/providers/site-providers.client.tsx` | 테마, 조회, 툴팁, 알림, 단축키 |
 | `src/shared/providers/theme-hotkey.client.tsx` | 테마 단축키 d |

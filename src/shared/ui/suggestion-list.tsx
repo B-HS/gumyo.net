@@ -2,19 +2,19 @@ import type { LucideIcon } from 'lucide-react'
 import { type FC, Fragment } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 
-export type Choice = { id: string; label: string; Icon: LucideIcon; mark?: string; group?: string }
+export type Suggestion = { id: string; label: string; Icon: LucideIcon; mark?: string; group?: string }
 
-type ChoiceListProps = {
+type SuggestionListProps = {
     id?: string
     label: string
-    items: readonly Choice[]
+    items: readonly Suggestion[]
     activeIndex: number
     onActiveChange: (index: number) => void
-    onSelect: (item: Choice) => void
+    onSelect: (item: Suggestion) => void
 }
 
-/** Choices for what is being typed. The focus stays in the text. */
-export const ChoiceList: FC<ChoiceListProps> = ({ id, label, items, activeIndex, onActiveChange, onSelect }) => (
+/** Suggestions for what is being typed. The focus stays in the text. */
+export const SuggestionList: FC<SuggestionListProps> = ({ id, label, items, activeIndex, onActiveChange, onSelect }) => (
     <div id={id} role='listbox' aria-label={label}>
         {items.map((item, index) => (
             <Fragment key={item.id}>

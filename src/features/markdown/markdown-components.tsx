@@ -8,6 +8,7 @@ import { MarkdownHeading } from '@features/markdown/markdown-heading'
 import { MarkdownImageElement } from '@features/markdown/markdown-image-element'
 import { MarkdownLink } from '@features/markdown/markdown-link'
 import { MarkdownListItem } from '@features/markdown/markdown-list-item'
+import { MarkdownQuote } from '@features/markdown/markdown-quote'
 import { MarkdownTaskCheckbox } from '@features/markdown/markdown-task-checkbox'
 import type { MarkdownLabels } from '@features/markdown/markdown.type'
 
@@ -35,6 +36,7 @@ const COMMON_COMPONENTS: MarkdownComponentMap = {
     h5: (props) => <MarkdownHeading {...omitNode(props)} as='h5' />,
     h6: (props) => <MarkdownHeading {...omitNode(props)} as='h6' />,
     pre: MarkdownCodeBlock,
+    blockquote: MarkdownQuote,
     li: MarkdownListItem,
     div: ({ className, ...props }) => (
         <div

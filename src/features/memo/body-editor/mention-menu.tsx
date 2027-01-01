@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
 import type { MemoPerson } from '@entities/memo/access/access.schema'
 import { createMentionHref, EVERYBODY, findMentioned } from '@entities/memo/comment/mention-text'
-import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { CursorMenu, type CursorQuery } from '@features/memo/body-editor/cursor-menu'
 import { readPersonQuery } from '@features/memo/body-editor/cursor-query'
 import { insertPageMention, usePageChoices } from '@features/memo/body-editor/use-page-choices'
 import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type MentionMenuProps = {
     editor: Editor

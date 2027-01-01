@@ -1,18 +1,23 @@
 'use client'
 
-import { Bold, ImagePlus, Italic, Link2, Redo2, SquareCode, Strikethrough, Undo2 } from 'lucide-react'
-import { useImperativeHandle, useState, type FC, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { Bold, Bookmark, ImagePlus, Italic, Link2, Redo2, SquareCode, Strikethrough, Undo2 } from 'lucide-react'
+import { useImperativeHandle, useRef, useState, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { cn } from '@sharpening/core/lib/cn'
 import { BLOG_IMAGE_FILE_RULE, type UploadedBlogImage } from '@entities/blog-image/blog-image.schema'
+import { ArticlePickerDialog } from '@features/article-picker/article-picker-dialog.client'
 import { useImageUpload } from '@features/blog/editor/use-image-upload'
 import { createBlockInsertion } from '@features/blog/markdown-editor/create-block-insertion'
+import { createCardInsertion } from '@features/blog/markdown-editor/create-card-insertion'
 import { createLinkMarkdown } from '@features/blog/markdown-editor/create-link-markdown'
 import { detectMarkdownStyle } from '@features/blog/markdown-editor/detect-markdown-style'
 import type { MarkdownMarker } from '@features/blog/markdown-editor/find-markdown-spans'
 import { getChangedRangeEnd } from '@features/blog/markdown-editor/get-changed-range-end'
+import { getTextPlace } from '@features/blog/markdown-editor/get-text-place'
 import { EDITOR_SCROLL_CLASS, EMPTY_MARKDOWN_STYLES } from '@features/blog/markdown-editor/markdown-editor.constant'
 import type { BodyEditorHandle, MarkdownStyles } from '@features/blog/markdown-editor/markdown-editor.type'
+import { readSlashQuery } from '@features/blog/markdown-editor/read-slash-query'
+import { replaceSelection } from '@features/blog/markdown-editor/replace-selection'
 import { toEditorContent } from '@features/blog/markdown-editor/to-editor-content'
 import { toggleCodeFence } from '@features/blog/markdown-editor/toggle-code-fence'
 import { toggleMarkdownWrap } from '@features/blog/markdown-editor/toggle-markdown-wrap'
@@ -23,6 +28,7 @@ import { CountText } from '@shared/ui/count-text'
 import { EditorToolbar } from '@shared/ui/editor-toolbar'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
+import { type KeyHandler, TypingMenu, type TypingQuery } from '@shared/ui/typing-menu'
 
 export type MarkdownEditorProps = {
     id: string
@@ -41,10 +47,18 @@ const FORMAT_NAME = 'MARKDOWN · GFM'
 const IMAGE_ACCEPT = BLOG_IMAGE_FILE_RULE.mimeTypes.join(',')
 const BODY_TEXT_CLASS = 'font-mono text-sm leading-relaxed max-md:text-base'
 
+const QUOTE_COMMAND = { id: 'quote', label: '내 북마크에서 인용하기', Icon: Bookmark }
+
+const listCommands = (text: string) => (QUOTE_COMMAND.label.replaceAll(' ', '').includes(text) ? [QUOTE_COMMAND] : [])
+
 const keepBodySelection = (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
 
 export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, isInvalid = false, describedBy, error, uploadImage, handleRef }) => {
+    const menuKeyHandlerRef = useRef<KeyHandler | null>(null)
+
     const [styles, setStyles] = useState<MarkdownStyles>(EMPTY_MARKDOWN_STYLES)
+    const [slashQuery, setSlashQuery] = useState<(TypingQuery & { to: number }) | null>(null)
+    const [isPickerOpen, setIsPickerOpen] = useState(false)
     const [initialContent] = useState(() => toEditorContent(value))
     const history = useEditorHistory(value)
     const {
@@ -53,6 +67,7 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
         readText,
         readSelection,
         applyEdit,
+        restoreFocus,
         handleInput,
         handleCaretMove,
         handleBlur,
@@ -63,7 +78,12 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
         value,
         onChange,
         history,
-        onCaretChange: (text, offset) => setStyles(detectMarkdownStyle(text, offset)),
+        onCaretChange: (text, selection) => {
+            const root = editorRef.current
+            const query = readSlashQuery(text, selection)
+            setStyles(detectMarkdownStyle(text, selection.start))
+            setSlashQuery(root && query ? { ...query, ...getTextPlace(root, query.from) } : null)
+        },
     })
 
     const lineCount = value ? value.split('\n').length : 0
@@ -105,6 +125,29 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
         onItalic: handleItalic,
         onStrikethrough: handleStrikethrough,
     })
+    const openPicker = () => {
+        readSelection()
+        setIsPickerOpen(true)
+    }
+
+    const handleCommandSelect = (_id: string, { from, to }: { from: number; to: number }) => {
+        applyEdit(replaceSelection(readText(), { start: from, end: to }, ''))
+        openPicker()
+    }
+
+    const handleBodyKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (!isComposingRef.current && menuKeyHandlerRef.current?.(event.nativeEvent)) {
+            event.preventDefault()
+            return
+        }
+        handleKeyDown(event)
+    }
+
+    const handleBodyBlur = () => {
+        setSlashQuery(null)
+        handleBlur()
+    }
+
     useImperativeHandle(handleRef, () => ({ insertBlock, focus: () => editorRef.current?.focus() }))
 
     return (
@@ -183,6 +226,9 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
                 <EditorToolbarButton label='코드 블록' isActive={styles.isCode} onMouseDown={keepBodySelection} onClick={handleCodeBlock}>
                     <SquareCode aria-hidden='true' />
                 </EditorToolbarButton>
+                <EditorToolbarButton label={QUOTE_COMMAND.label} onMouseDown={keepBodySelection} onClick={openPicker}>
+                    <Bookmark aria-hidden='true' />
+                </EditorToolbarButton>
             </EditorToolbar>
             <VirtualScroll
                 mode='container'
@@ -212,16 +258,23 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
                         suppressContentEditableWarning
                         spellCheck={false}
                         onInput={handleInput}
-                        onKeyDown={handleKeyDown}
+                        onKeyDown={handleBodyKeyDown}
                         onKeyUp={handleCaretMove}
                         onMouseUp={handleCaretMove}
-                        onBlur={handleBlur}
+                        onBlur={handleBodyBlur}
                         onPaste={handlePaste}
                         onCompositionStart={handleCompositionStart}
                         onCompositionEnd={handleCompositionEnd}
                         className={cn('flex-1 px-3.5 py-3 whitespace-pre-wrap text-foreground focus-visible:-outline-offset-1', BODY_TEXT_CLASS)}>
                         {initialContent}
                     </div>
+                    <TypingMenu
+                        label='넣을 것'
+                        query={slashQuery}
+                        keyHandlerRef={menuKeyHandlerRef}
+                        listItems={listCommands}
+                        onSelect={handleCommandSelect}
+                    />
                 </div>
             </VirtualScroll>
             <div className='flex h-8 shrink-0 items-center justify-between gap-3 border-t border-border bg-muted/20 px-3.5 text-2xs text-muted-foreground'>
@@ -230,6 +283,17 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({ id, value, onChange, i
                     <CountText value={lineCount} unit='줄' /> · <CountText value={value.length} unit='자' />
                 </span>
             </div>
+            {isPickerOpen ? (
+                <ArticlePickerDialog
+                    locale='ko'
+                    onPick={(article) => applyEdit(createCardInsertion(readText(), readSelection().end, article), { shouldFocus: false })}
+                    onClose={() => setIsPickerOpen(false)}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault()
+                        restoreFocus()
+                    }}
+                />
+            ) : null}
         </div>
     )
 }

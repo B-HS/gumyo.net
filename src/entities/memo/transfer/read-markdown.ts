@@ -3,7 +3,8 @@ import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { type BodyNode, createText } from '@entities/memo/transfer/body-node'
 import { parseHtml, readHtml } from '@entities/memo/transfer/read-html'
-import { escapeMarkdown, writeAddress, writeMarkdown } from '@entities/memo/transfer/write-markdown'
+import { writeMarkdown } from '@entities/memo/transfer/write-markdown'
+import { escapeMarkdown, writeAddress } from '@shared/lib/escape-markdown'
 
 type LinkOptions = {
     /** Gives the address that a link or a picture has in its new place, or `null` for one that leads nowhere there. */

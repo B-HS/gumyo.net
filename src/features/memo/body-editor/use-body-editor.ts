@@ -22,7 +22,6 @@ import { createBodyOwner } from '@features/memo/body-editor/body-owner'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BlockSelection } from '@features/memo/body-editor/block-selection'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
-import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { openBodyLink } from '@features/memo/body-editor/open-body-link'
 import { ChecklistOrder, sortChecklists } from '@features/memo/body-editor/checklist-order'
 import { MarkdownPaste } from '@features/memo/body-editor/markdown-paste'
@@ -39,6 +38,7 @@ import { PeerCursors } from '@features/memo/presence/peer-cursors'
 import { chooseResults, createCalculationExtension } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type BodyEditorOptions = {
     /** The memo that the text belongs to. */

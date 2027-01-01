@@ -5,7 +5,6 @@ import { EditorContent } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useEffectEvent, useRef } from 'react'
 import { createSyncedExtensions } from '@features/memo/body-editor/create-synced-extensions'
-import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { AddressMenu } from '@features/memo/body-editor/address-menu'
 import { DetectedMenu } from '@features/memo/detected/detected-menu'
 import { PageMenu } from '@features/memo/body-editor/page-menu'
@@ -17,6 +16,7 @@ import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { SyncedPlaceContext, type SyncedTextOptions } from '@features/memo/synced-block/synced-place'
 import type { MathResults } from '@entities/memo/settings/settings.schema'
 import { SYNCED_BLOCK } from '@entities/memo/body/synced-block'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type SyncedTextProps = SyncedTextOptions & {
     mathResults: MathResults

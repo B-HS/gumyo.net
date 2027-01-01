@@ -13,7 +13,6 @@ import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BlockHandle } from '@features/memo/body-editor/block-handle'
 import { createFoldExtension } from '@features/memo/body-editor/fold-extension'
 import { createViewedExtensions } from '@features/memo/body-editor/create-viewed-extensions'
-import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { MentionMenu } from '@features/memo/body-editor/mention-menu'
 import { AddressMenu } from '@features/memo/body-editor/address-menu'
 import { PageMenu } from '@features/memo/body-editor/page-menu'
@@ -29,6 +28,7 @@ import type { ShownPeer } from '@features/memo/presence/use-peers'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { TableGrips } from '@features/memo/table/table-grips'
 import { type SyncedPlace, SyncedPlaceContext } from '@features/memo/synced-block/synced-place'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type BodyEditorProps = {
     pageId: string

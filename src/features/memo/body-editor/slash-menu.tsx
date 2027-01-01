@@ -7,8 +7,9 @@ import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/inse
 import { SYNCED_BLOCK } from '@entities/memo/body/synced-block'
 import { isInSynced } from '@features/memo/body-editor/block-units'
 import { BLOCK_COMMANDS, findBlockCommands } from '@features/memo/body-editor/block-commands.constant'
-import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { CursorMenu, type CursorQuery } from '@features/memo/body-editor/cursor-menu'
 import { readSlashQuery } from '@features/memo/body-editor/cursor-query'
+import type { KeyHandler } from '@shared/ui/typing-menu'
 
 type SlashMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | null>; onInsertRequest: (kind: InsertKind) => void }
 
