@@ -51,6 +51,7 @@
 | `assets/fonts/` | 화면의 고정폭 글꼴과 라이선스 |
 | `assets/og/` | OG 이미지용 글꼴과 라이선스 |
 | `vendor/keyboard-studio/` | 기판 도형과 3D 모델 원본 |
+| `vendor/b-tel/` | 관측 서버로 보내는 클라이언트의 묶음. `package.json` 이 파일로 가리킨다 |
 | `scripts/` | 공통 스크립트. 사이트 것은 `scripts/<사이트>/` |
 | `deploy/` | nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 검사와 배포의 워크플로는 `.github/workflows/` 의 `check.yml`, `deploy.yml` 에 둔다 |
 | `tests/setup.ts` | 모든 테스트의 준비 파일 |
@@ -132,7 +133,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | --- | --- |
 | `src/proxy.ts` | Host 로 사이트를 고르고 내부 경로로 바꾼다 |
 | `src/instrumentation-client.ts` | 라우터보다 먼저 `popstate` 를 듣는다. 편집 중의 뒤로 가기를 막는 데 필요하므로 지우지 않는다 |
-| `src/instrumentation.ts` | 서버가 뜰 때 `check-server-actions-key.ts` 를 부르고, 서버 오류를 `log-request-error.ts` 로 넘긴다 |
+| `src/instrumentation.ts` | 서버가 뜰 때 `check-server-actions-key.ts` 를 부르고 관측을 켠다. 서버 오류는 `log-request-error.ts` 와 `telemetry.ts` 로 넘긴다 |
 | `src/app/api/health/route.ts` | 컨테이너 상태 확인 |
 | `src/app/global-error.tsx` | root layout 까지 실패했을 때의 최소 화면 |
 | `src/app/global-fallback.css` | `global-error.tsx` 와 `global-not-found.tsx` 만 쓰는 CSS |
@@ -362,6 +363,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/server/read-json-body.ts` | 크기를 제한한 JSON 본문 읽기 |
 | `src/shared/server/revalidate-site-path.ts` | 내부 경로로 바꿔 재검증 |
 | `src/shared/server/route-handler.ts` | route 의 오류를 응답으로 바꾸기 |
+| `src/shared/server/telemetry.ts` | 서버의 요청, hub 호출, 오류를 관측 서버로 보내기. [관측](../telemetry.md) |
 | `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, Host 로 사이트 찾기 |
 | `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 |
 | `src/shared/styles/fonts.css` | 본문 글꼴 |

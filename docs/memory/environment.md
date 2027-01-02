@@ -19,6 +19,9 @@
 | `HUB_API_URL` | 서버가 hub 를 부르는 주소. 운영에서는 방문자의 주소 머리글을 덮어쓰는 프록시를 거치지 않는 내부 주소를 넣는다. 거치면 모든 방문자가 hub 의 요청 한도 하나를 나눠 쓴다 | 위의 공개 주소 |
 | `NEXT_PUBLIC_HUB_UPLOAD_URL` | 파일을 바로 받는 주소. storage 의 올리기와 CSP, mail 의 본문 정화가 쓴다. hub 가 직접 받으므로 비워 둔다 | hub 의 공개 주소 |
 | `<접두사>_SITE_URL` | 시험 호스트의 주소. `BLOG_`, `CALENDAR_`, `GUMYO_`, `MAIL_`, `RBMS_`, `RESUME_`, `RIREKISYO_`, `STORAGE_`, `TRENDER_` 가 읽고 `TRIP_` 은 개발에서만 읽는다. 서버를 띄울 때 한 번 읽고, 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다 | 운영 주소. 운영에는 넣지 않는다 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 요청의 추적, 오류, 메모리를 받을 관측 서버의 주소. 서버에서만 읽는다. 이름은 OpenTelemetry 의 것 그대로다 | 아무것도 보내지 않는다 |
+| `OTEL_EXPORTER_OTLP_HEADERS` | 관측 서버의 수집 토큰. `authorization=Bearer%20<토큰>`. 비밀 값이다 | 관측 서버가 거절하고 기록에 한 번 적힌다. 사이트는 그대로 돈다 |
+| `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | 관측 화면에 보이는 이름, 추적을 남기는 비율 | `unknown_service`, 모두 남긴다 |
 | `IMAGE_DEV_ORIGIN` | 로컬 검증에서 최적화할 그림의 출처(http 나 https). 빌드와 실행에 모두 넣는다. 운영 이미지에는 넣지 않는다 | 운영 그림의 호스트만 최적화한다 |
 
 ## 이미지 만들기와 배포

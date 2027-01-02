@@ -10,6 +10,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
 COPY package.json bun.lock bunfig.toml ./
+COPY vendor/b-tel vendor/b-tel
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile
 
