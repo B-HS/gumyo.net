@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import '@app/sites/resume/globals.css'
 import { LanguageSwitch } from '@features/resume/language-switch/language-switch'
+import { SiteAnalytics } from '@features/site-analytics/site-analytics.client'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
 import { SiteProviders } from '@shared/providers/site-providers.client'
 import { FLOATING_CLASS } from '@shared/resume/constants/floating-class'
@@ -12,6 +13,8 @@ import { PageScrollTools } from '@shared/ui/page-scroll-tools'
 import { SiteDocument } from '@shared/ui/site-document'
 
 type ResumeLayoutProps = LayoutProps<'/sites/resume/[lang]'>
+
+const GA_MEASUREMENT_ID = 'G-KGC00H13QZ'
 
 const TOASTER = { offset: { top: '24px' }, mobileOffset: { top: '24px' }, className: FLOATING_CLASS }
 
@@ -56,6 +59,7 @@ const RootLayout: FC<ResumeLayoutProps> = async ({ children, params }) => {
                     <PageScrollTools goToTopLabel={goToTop} />
                 </div>
             </SiteProviders>
+            <SiteAnalytics site='resume' measurementId={GA_MEASUREMENT_ID} />
         </SiteDocument>
     )
 }

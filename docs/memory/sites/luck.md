@@ -60,6 +60,7 @@ hub 는 방문자의 주소마다 따로 1분에 120회까지 받는다. nginx �
 
 ## 설정과 시험
 
+- 방문 통계는 [방문 통계](../site-analytics.md)를 따른다.
 - 환경변수는 `LUCK_ALLOWED_ORIGIN` 하나다. CORS 로 허용할 주소이고, 없으면 `https://luck.gumyo.net` 이다. hub 의 주소는 [공통 값](../environment.md)을 쓴다.
 - 시험은 `tests/support/luck/stub-luck-hub.ts` 가 흉내 낸 hub 로 한다. 공개 응답을 고치거나 옮길 때는 [luck-compare](../../utils/luck-compare/README.md) 로 두 앱의 응답을 견준다.
 

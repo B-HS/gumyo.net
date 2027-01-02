@@ -19,9 +19,9 @@ const readPolicy = (site: SiteId) =>
     SITE_PROXY_CONFIG[site].getResponseHeaders?.({ pathname: '/', isProductionHost: true, nonce: 'abc' })['Content-Security-Policy']
 
 describe('운영의 CSP', () => {
-    test('luck 은 인라인만 더 허용한다', () => {
+    test('luck 은 인라인과 방문 통계를 허용한다', () => {
         expect(readPolicy('luck')).toBe(
-            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'`,
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; font-src 'self'`,
         )
     })
 
@@ -49,9 +49,9 @@ describe('운영의 CSP', () => {
         )
     })
 
-    test('trender 는 nonce 가 있는 스크립트만 실행하고 외부 그림과 hub 연결을 허용한다', () => {
+    test('trender 는 nonce 가 있는 스크립트와 방문 통계만 실행하고 외부 그림과 hub 연결을 허용한다', () => {
         expect(readPolicy('trender')).toBe(
-            `${FIXED_POLICY}; script-src 'self' 'nonce-abc'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hub.example.test; font-src 'self'; upgrade-insecure-requests`,
+            `${FIXED_POLICY}; script-src 'self' 'nonce-abc' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hub.example.test https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; font-src 'self'; upgrade-insecure-requests`,
         )
     })
 

@@ -5,7 +5,7 @@ export const POLICY_BAR_TITLE = '개인정보처리방침과 이용약관'
 
 export const POLICY_PAGE_TITLE = '개인정보처리방침과 서비스 이용약관'
 
-const PRIVACY_UPDATED_ON = '2026-12-30'
+const PRIVACY_UPDATED_ON = '2027-01-02'
 const TERMS_UPDATED_ON = '2026-12-28'
 
 export const POLICY_DOCUMENTS = [
@@ -20,10 +20,11 @@ export const POLICY_DOCUMENTS = [
             },
             {
                 title: '2. 수집하는 정보',
-                text: '아래 동작을 할 때 해당하는 정보를 저장합니다. 로그인하지 않고 볼 때는 접속 기록만 남습니다.',
+                text: '아래 동작을 할 때 해당하는 정보를 저장합니다. 로그인하지 않고 볼 때는 접속 기록과 방문 통계만 남습니다.',
                 items: [
                     '로그인: Google 또는 GitHub가 전달하는 이메일 주소, 이름, 프로필 이미지 주소, 그 서비스의 계정 식별자',
                     '접속: 요청한 주소, IP 주소, 브라우저 정보(user agent), 응답 상태와 시각',
+                    '방문 통계(blog, keyboard, luck, resume, trend): 본 페이지의 주소와 제목, 들어온 경로, 브라우저와 기기의 종류, 대략의 지역',
                     '이용: 이용자가 올리거나 작성한 파일, 일정, 이력서, 댓글, 북마크와 읽은 기록, AI 대화, R-BMS의 플레이 기록',
                     '메일 연결: 연결한 메일 계정의 주소와 접속 정보, 그 계정의 메일과 첨부 파일. 접속 정보는 암호화해 저장합니다.',
                     '외부 계정 연결: Google, AI 제공자를 연결할 때 받은 토큰이나 이용자가 입력한 API 키',
@@ -32,7 +33,12 @@ export const POLICY_DOCUMENTS = [
             {
                 title: '3. 이용 목적',
                 text: '수집한 정보는 다음 목적에만 씁니다. 광고에는 쓰지 않습니다.',
-                items: ['본인 확인과 로그인 상태 유지', '메일, 파일, 달력처럼 이용자가 쓰는 기능의 제공', '장애와 부정 이용의 확인'],
+                items: [
+                    '본인 확인과 로그인 상태 유지',
+                    '메일, 파일, 달력처럼 이용자가 쓰는 기능의 제공',
+                    '장애와 부정 이용의 확인',
+                    '방문 수와 많이 보는 페이지의 파악',
+                ],
             },
             {
                 title: '4. Google 계정에서 받은 정보',
@@ -46,7 +52,7 @@ export const POLICY_DOCUMENTS = [
                     'Cloudflare: 파일 저장과 데이터베이스 백업',
                     'Google Drive: 올린 파일의 보관',
                     'Google, GitHub: 로그인',
-                    'Google Analytics: 블로그의 방문 통계',
+                    'Google Analytics: blog, keyboard, luck, resume, trend의 방문 통계',
                     '이용자가 연결한 AI 제공자: AI 기능을 쓸 때 입력한 내용과 함께 보내기로 고른 메일이나 파일',
                 ],
             },
@@ -66,7 +72,7 @@ export const POLICY_DOCUMENTS = [
             },
             {
                 title: '8. 쿠키',
-                text: '로그인 상태를 유지하고 테마처럼 고른 화면 설정을 기억하는 데 쿠키와 브라우저 저장소를 씁니다. 블로그의 방문 통계를 켰을 때는 Google Analytics의 쿠키도 저장됩니다. 광고용 쿠키는 쓰지 않습니다.',
+                text: '로그인 상태를 유지하고 테마처럼 고른 화면 설정을 기억하는 데 쿠키와 브라우저 저장소를 씁니다. 방문 통계를 모으는 사이트(blog, keyboard, luck, resume, trend)에서는 Google Analytics의 쿠키도 저장됩니다. 광고용 쿠키는 쓰지 않습니다.',
             },
             { title: '9. 이용자의 권리', text: '이용자는 언제든지 자신의 개인정보에 대해 열람, 수정, 삭제를 요청할 수 있습니다.' },
             { title: '10. 방침의 변경', text: '내용이 바뀌면 이 페이지를 고치고 날짜를 새로 적습니다.' },

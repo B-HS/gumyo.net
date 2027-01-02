@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
+import { ANALYTICS_CONNECT_SOURCES, ANALYTICS_IMAGE_SOURCES, ANALYTICS_SCRIPT_SOURCES } from '@shared/constants/analytics-origin'
 import { APPLE_MAPS_SOURCES } from '@shared/constants/apple-maps-origin'
 import { PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
@@ -99,10 +100,10 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
     'luck': {
         getResponseHeaders: () => ({
             'Content-Security-Policy': createContentSecurityPolicy({
-                script: PAGE_SCRIPT_SOURCES,
+                script: [...PAGE_SCRIPT_SOURCES, ...ANALYTICS_SCRIPT_SOURCES],
                 style: [INLINE],
-                img: ['data:'],
-                connect: [],
+                img: ['data:', ...ANALYTICS_IMAGE_SOURCES],
+                connect: ANALYTICS_CONNECT_SOURCES,
                 font: [],
             }),
         }),
@@ -243,10 +244,10 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         getResponseHeaders: ({ isProductionHost, nonce }) => ({
             'Content-Security-Policy': createContentSecurityPolicy(
                 {
-                    script: [`'nonce-${nonce}'`, ...DEVELOPMENT_SCRIPT_SOURCES],
+                    script: [`'nonce-${nonce}'`, ...ANALYTICS_SCRIPT_SOURCES, ...DEVELOPMENT_SCRIPT_SOURCES],
                     style: [INLINE],
                     img: ['https:', 'data:'],
-                    connect: [getHubOrigin()],
+                    connect: [getHubOrigin(), ...ANALYTICS_CONNECT_SOURCES],
                     font: [],
                 },
                 { shouldUpgradeInsecureRequests: isProductionHost },

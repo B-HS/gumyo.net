@@ -4,6 +4,7 @@
 
 ## 화면
 
+- 방문 통계는 [방문 통계](../site-analytics.md)를 따른다.
 - 왼쪽은 JSON 편집기, 오른쪽은 Keyboard, Plate, PCB, Build 탭이다. 1023px 이하에서는 위아래로 나뉜다. 방향이 바뀌어도 네 탭의 설정이 남는다.
 - 화면 전체를 브라우저에서만 불러온다. three, CodeMirror, JSCAD, 풋프린트는 다른 사이트의 묶음에 들어가지 않는다.
 - 내보내는 파일은 Plate 가 STL, DXF, SVG, JSCAD, PCB 가 `.kicad_pcb`, `.kicad_sch`, `.kicad_pro`, Build 가 부품 목록, 배선도, 전체를 묶은 zip 이다.
