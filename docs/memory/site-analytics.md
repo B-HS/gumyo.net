@@ -9,14 +9,14 @@
 | luck | `G-ZGQ68JZRN6` | 속성 `gumyo.net`, 스트림 `luck` |
 | trend | `G-GBJEWLXQ9B` | 속성 `gumyo.net`, 스트림 `trend` |
 | resume | `G-KGC00H13QZ` | 속성 `gumyo.net`, 스트림 `resume` |
-| trip | `G-HKZE7PNRRF` | 속성 `gumyo.net`, 스트림 `trip`. 스트림만 만들었고 사이트에는 넣지 않았다 |
+| trip | `G-HKZE7PNRRF` | 속성 `gumyo.net`, 스트림 `trip` |
 
 - 사이트마다 스트림을 따로 둔다. 기본 보고서는 경로만 보여 줘서 한 스트림에 모으면 여러 사이트의 `/` 가 한 줄로 합쳐진다.
 - 화면은 `src/features/site-analytics/site-analytics.client.tsx` 하나를 각 사이트의 layout 에서 쓴다. 측정 ID 도 layout 에 적는다.
 - 환경변수가 없다. 주소가 `SITES` 의 운영 주소와 같을 때만 켜진다. 로컬과 시험 서버에서는 아무것도 불러오지 않는다.
-- 주소 뒤의 값(`?q=` 같은 것)은 보내지 않는다. trend 의 로그인과 북마크 화면은 세지 않는다.
+- 주소 뒤의 값(`?q=` 같은 것)은 보내지 않는다. trend 의 로그인과 북마크, trip 의 내 여행, 설정, 관리, 프로필, 로그인, 환영 화면은 세지 않는다.
 - CSP 가 있는 사이트는 `src/shared/constants/analytics-origin.ts` 의 주소를 `site-proxy-config.ts` 에 더한다.
-- 사이트를 더하거나 빼면 개인정보처리방침(`policy.constant.ts`)의 사이트 이름과 날짜를 함께 고친다.
+- 사이트를 더하거나 빼면 개인정보처리방침(`policy.constant.ts`)의 사이트 이름과 날짜를 함께 고친다. trip 은 방침이 따로 있고, 고치면 회원이 다시 동의한다([trip](./sites/trip.md)).
 
 ## 스트림을 만들 때
 
